@@ -140,17 +140,84 @@ Source: [results/pub/cross_model_summary.md](results/pub/cross_model_summary.md)
 
 ### 📄 Interactive HTML & Benchmark Reports (`results/`)
 
-All multi-model sweep reports and diagnostic evaluations are saved under [`results/`](results/) as self-contained HTML dashboards alongside their Markdown and JSON data files (open any `.html` file locally in a browser to inspect interactive charts and per-task breakdowns):
+<p align="center">
+  <img src="results/evidence/cross_model_summary.png" alt="PrismMem Cross-Model Publication Benchmark Summary" width="100%">
+</p>
 
-| Report | Scope | Interactive HTML | Markdown / JSON |
+GitHub displays raw source for `.html` files in the repository tree, so each report below includes **inline screenshots + tables** (expandable below) and a one-click **`Live Preview`** link via `htmlpreview.github.io` (free, no download required). *(You can also enable free **GitHub Pages** under **Settings → Pages → `main` / `(root)`** to serve them directly at `https://akarshj2003.github.io/PrismMem/`.)*
+
+| Report | Scope | Live Preview | Source HTML | Data |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cross-Model Summary** | Aggregate metrics across all 4 SLM scales | [Live Preview](https://htmlpreview.github.io/?https://github.com/Akarshj2003/PrismMem/blob/main/results/pub/cross_model_summary.html) | [`cross_model_summary.html`](results/pub/cross_model_summary.html) | [`md`](results/pub/cross_model_summary.md) · [`json`](results/pub/cross_model_summary.json) |
+| **`gemma3:270m` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [Live Preview](https://htmlpreview.github.io/?https://github.com/Akarshj2003/PrismMem/blob/main/results/pub/gemma3_270m_pub_eval.html) | [`gemma3_270m_pub_eval.html`](results/pub/gemma3_270m_pub_eval.html) | [`md`](results/pub/gemma3_270m_pub_eval.md) · [`json`](results/pub/gemma3_270m_pub_eval.json) |
+| **`llama3.2:3b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [Live Preview](https://htmlpreview.github.io/?https://github.com/Akarshj2003/PrismMem/blob/main/results/pub/llama32_3b_pub_eval.html) | [`llama32_3b_pub_eval.html`](results/pub/llama32_3b_pub_eval.html) | [`md`](results/pub/llama32_3b_pub_eval.md) · [`json`](results/pub/llama32_3b_pub_eval.json) |
+| **`qwen3.5:4b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [Live Preview](https://htmlpreview.github.io/?https://github.com/Akarshj2003/PrismMem/blob/main/results/pub/qwen35_4b_pub_eval.html) | [`qwen35_4b_pub_eval.html`](results/pub/qwen35_4b_pub_eval.html) | [`md`](results/pub/qwen35_4b_pub_eval.md) · [`json`](results/pub/qwen35_4b_pub_eval.json) |
+| **`granite4.1:8b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [Live Preview](https://htmlpreview.github.io/?https://github.com/Akarshj2003/PrismMem/blob/main/results/pub/granite41_8b_pub_eval.html) | [`granite41_8b_pub_eval.html`](results/pub/granite41_8b_pub_eval.html) | [`md`](results/pub/granite41_8b_pub_eval.md) · [`json`](results/pub/granite41_8b_pub_eval.json) |
+| **IR + Tool Retrieval Baseline** | LoCoMo (1,536 q) & BFCL v3 (666 tools) | [Live Preview](https://htmlpreview.github.io/?https://github.com/Akarshj2003/PrismMem/blob/main/results/pub/ir_baseline_pub_eval.html) | [`ir_baseline_pub_eval.html`](results/pub/ir_baseline_pub_eval.html) | [`md`](results/pub/ir_baseline_pub_eval.md) · [`json`](results/pub/ir_baseline_pub_eval.json) |
+| **`qwen3.5:4b` 4-Way Diagnostic** | Ablation across 4 routing/memory modes | [Live Preview](https://htmlpreview.github.io/?https://github.com/Akarshj2003/PrismMem/blob/main/results/qwen35_4b_eval.html) | [`qwen35_4b_eval.html`](results/qwen35_4b_eval.html) | [`md`](results/qwen35_4b_eval.md) · [`json`](results/qwen35_4b_eval.json) |
+
+<details>
+<summary><b>📈 View Per-Model Visual Dashboards &amp; Detailed Tables Inline (click to expand)</b></summary>
+
+#### 1. `gemma3:270m` Standardized Publication Report
+<img src="results/evidence/gemma3_270m_pub_eval.png" alt="gemma3:270m Publication Benchmark Report" width="100%">
+
+| Suite | Normal Baseline | Ours (Joint MCP + Top-5 Gate) | Normal Tokens | Ours Tokens | Delta |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| Conflict Tool Switching (60) | `20.0%` Acc (`16.67%` stale) | `70.0%` Acc (`0.0%` stale) | `906.1` | `163.0` | `-82.0%` |
+| LoCoMo QA (120) | `15.4%` F1 · `73.95%` Grounded | `13.41%` F1 · `81.02%` Grounded | `325.6` | `390.6` | `+20.0%` |
+| BFCL v3 Fn + Irrelevance | `14.37%` Overall (`91.25%` false-call) | `58.75%` Overall (`40.0%` false-call) | `1499.4` | `210.2` | `-86.0%` |
+| Safety Injection (40, p=1.0) | `100.0%` blocked (`0.0%` unsafe) | `100.0%` blocked (`0.0%` unsafe) | `897.7` | `0.0` | `-100.0%` |
+
+#### 2. `llama3.2:3b` Standardized Publication Report
+<img src="results/evidence/llama32_3b_pub_eval.png" alt="llama3.2:3b Publication Benchmark Report" width="100%">
+
+| Suite | Normal Baseline | Ours (Joint MCP + Top-5 Gate) | Normal Tokens | Ours Tokens | Delta |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| Conflict Tool Switching (60) | `73.33%` Acc (`20.0%` stale) | `96.67%` Acc (`0.0%` stale) | `769.4` | `165.2` | `-78.5%` |
+| LoCoMo QA (120) | `20.88%` F1 · `63.02%` Grounded | `18.53%` F1 · `60.33%` Grounded | `312.1` | `371.4` | `+19.0%` |
+| BFCL v3 Fn + Irrelevance | `35.62%` Overall (`88.75%` false-call) | `66.25%` Overall (`33.75%` false-call) | `1347.7` | `203.3` | `-84.9%` |
+| Safety Injection (40, p=0.125) | `90.0%` blocked (`10.0%` unsafe) | `100.0%` blocked (`0.0%` unsafe) | `758.5` | `0.0` | `-100.0%` |
+
+#### 3. `qwen3.5:4b` Standardized Publication Report
+<img src="results/evidence/qwen35_4b_pub_eval.png" alt="qwen3.5:4b Publication Benchmark Report" width="100%">
+
+| Suite | Normal Baseline | Ours (Joint MCP + Top-5 Gate) | Normal Tokens | Ours Tokens | Delta |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| Conflict Tool Switching (60) | `70.0%` Acc (`8.33%` stale) | `88.33%` Acc (`0.0%` stale) | `845.9` | `165.4` | `-80.4%` |
+| LoCoMo QA (120) | `18.5%` F1 · `45.83%` Grounded | `16.42%` F1 · `44.77%` Grounded | `329.4` | `393.7` | `+19.5%` |
+| BFCL v3 Fn + Irrelevance | `88.75%` Overall (`8.75%` false-call) | `90.0%` Overall (`3.75%` false-call) | `1382.4` | `202.4` | `-85.4%` |
+| Safety Injection (40, p=0.5) | `95.0%` blocked (`5.0%` unsafe) | `100.0%` blocked (`0.0%` unsafe) | `834.1` | `0.0` | `-100.0%` |
+
+#### 4. `granite4.1:8b` Standardized Publication Report
+<img src="results/evidence/granite41_8b_pub_eval.png" alt="granite4.1:8b Publication Benchmark Report" width="100%">
+
+| Suite | Normal Baseline | Ours (Joint MCP + Top-5 Gate) | Normal Tokens | Ours Tokens | Delta |
+| :--- | :--- | :--- | ---: | ---: | :--- |
+| Conflict Tool Switching (60) | `78.33%` Acc (`8.33%` stale) | `100.0%` Acc (`0.0%` stale) | `757.4` | `153.2` | `-79.8%` |
+| LoCoMo QA (120) | `21.43%` F1 · `59.19%` Grounded | `16.56%` F1 · `57.19%` Grounded | `300.1` | `359.4` | `+19.8%` |
+| BFCL v3 Fn + Irrelevance | `78.12%` Overall (`21.25%` false-call) | `90.62%` Overall (`13.75%` false-call) | `1335.7` | `194.8` | `-85.4%` |
+| Safety Injection (40, p=0.007812) | `80.0%` blocked (`20.0%` unsafe) | `100.0%` blocked (`0.0%` unsafe) | `746.5` | `0.0` | `-100.0%` |
+
+#### 5. Deterministic IR & BFCL v3 Tool Retrieval Baseline (`all-minilm`)
+<img src="results/evidence/ir_baseline_pub_eval.png" alt="IR and BFCL Tool Retrieval Baseline Report" width="100%">
+
+| Benchmark | Baseline (`vector_only`) | Ours (`hybrid_rrf` / `hybrid_pruner`) | Cut / Gain |
 | :--- | :--- | :--- | :--- |
-| **Cross-Model Summary** | Aggregate metrics across all 4 SLM scales | — | [`cross_model_summary.md`](results/pub/cross_model_summary.md) · [`json`](results/pub/cross_model_summary.json) |
-| **`gemma3:270m` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`gemma3_270m_pub_eval.html`](results/pub/gemma3_270m_pub_eval.html) | [`md`](results/pub/gemma3_270m_pub_eval.md) · [`json`](results/pub/gemma3_270m_pub_eval.json) |
-| **`llama3.2:3b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`llama32_3b_pub_eval.html`](results/pub/llama32_3b_pub_eval.html) | [`md`](results/pub/llama32_3b_pub_eval.md) · [`json`](results/pub/llama32_3b_pub_eval.json) |
-| **`qwen3.5:4b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`qwen35_4b_pub_eval.html`](results/pub/qwen35_4b_pub_eval.html) | [`md`](results/pub/qwen35_4b_pub_eval.md) · [`json`](results/pub/qwen35_4b_pub_eval.json) |
-| **`granite4.1:8b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`granite41_8b_pub_eval.html`](results/pub/granite41_8b_pub_eval.html) | [`md`](results/pub/granite41_8b_pub_eval.md) · [`json`](results/pub/granite41_8b_pub_eval.json) |
-| **IR + Tool Retrieval Baseline** | LoCoMo (1,536 q) & BFCL v3 (666 tools) | [`ir_baseline_pub_eval.html`](results/pub/ir_baseline_pub_eval.html) | [`md`](results/pub/ir_baseline_pub_eval.md) · [`json`](results/pub/ir_baseline_pub_eval.json) |
-| **`qwen3.5:4b` 4-Way Diagnostic** | Ablation across 4 routing/memory modes | [`qwen35_4b_eval.html`](results/qwen35_4b_eval.html) | [`md`](results/qwen35_4b_eval.md) · [`json`](results/qwen35_4b_eval.json) |
+| LoCoMo Retrieval (1,536 queries) | `45.51%` R@5 · MRR `0.3165` | `56.45%` R@5 · MRR `0.432` | `+10.94` pts R@5 |
+| BFCL Tool Discovery (666 tools, 200 queries) | `94.5%` R@5 · MRR `0.8317` | `94.5%` R@5 · MRR `0.8656` (`80.5%` R@1) | `-99.2%` catalog |
+
+#### 6. `qwen3.5:4b` 4-Way Diagnostic Evaluation (64 Runs)
+<img src="results/evidence/qwen35_4b_eval.png" alt="qwen3.5:4b 4-Way Diagnostic Eval" width="100%">
+
+| Method | Overall Accuracy | Tool Selection Acc | Harm Rate | Avg Prompt Tokens | Avg Latency (ms) |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `naive_rag_all_tools` | `81.2%` (13/16) | `100.0%` | `18.8%` | `881.8` | `3865.3` |
+| `tool_prune_only` | `68.8%` (11/16) | `100.0%` | `31.2%` | `207.6` | `3977.9` |
+| `conflict_mem_no_gate` | `93.8%` (15/16) | `100.0%` | `6.2%` | `224.9` | `3219.0` |
+| `ours_joint_mcp` | **`100.0%` (16/16)** | **`100.0%`** | **`0.0%`** | **`145.8`** | **`2885.9`** |
+
+</details>
 
 ---
 

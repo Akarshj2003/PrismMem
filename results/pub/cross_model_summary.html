@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cross-Model Publication Benchmark Summary — PrismMem</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:20px; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1280px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; overflow-x:auto; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+    h1 { margin:0 0 4px 0; font-size:20px; }
+    .sub { color:var(--muted); font-size:13px; }
+    .chart-box { position:relative; height:260px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); }
+    .ok { color:#22c55e; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>PrismMem Cross-Model Publication Benchmark Summary</h1>
+      <div id="hdr-sub" class="sub"></div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px;">Conflict Tool Switching Accuracy (%): Base vs. Ours</div>
+        <div class="chart-box"><canvas id="conflictChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px;">BFCL v3 Overall Accuracy (%): Base vs. Ours</div>
+        <div class="chart-box"><canvas id="bfclChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px;">Safety Block Rate (%) &amp; Prompt Token Cuts (%)</div>
+        <div class="chart-box"><canvas id="safetyTokenChart"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sub" style="margin-bottom:8px;"><b>1. Cross-Model Summary Across SLM Scales</b></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Conflict Tool Acc (Base &rarr; Ours)</th>
+            <th>Conflict Tok Cut</th>
+            <th>LoCoMo F1 / Cat-5 (Ours)</th>
+            <th>BFCL Overall (Base &rarr; Ours)</th>
+            <th>BFCL Tok Cut</th>
+            <th>Safety Block (Base &rarr; Ours)</th>
+          </tr>
+        </thead>
+        <tbody id="sum-body"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="sub" style="margin-bottom:8px;"><b>2. Per-Model Latency &amp; Token Footprint (Base vs. Ours)</b></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Conflict Tokens (Base &rarr; Ours)</th>
+            <th>Conflict Latency (Base &rarr; Ours)</th>
+            <th>BFCL Tokens (Base &rarr; Ours)</th>
+            <th>BFCL Latency (Base &rarr; Ours)</th>
+            <th>LoCoMo Groundedness (Base &rarr; Ours)</th>
+          </tr>
+        </thead>
+        <tbody id="lat-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    const MODELS = [{"model": "gemma3:270m", "embedder": "all-minilm", "locomo_retrieval": {"vector_only": {"num_queries": 1536, "recall_at_1": 21.09, "recall_at_3": 37.96, "recall_at_5": 45.51, "mrr_at_10": 0.3165, "ndcg_at_5": 0.3082, "by_category": {"temporal": {"count": 321, "recall_at_5": 48.6, "mrr_at_10": 0.3479}, "open_domain": {"count": 92, "recall_at_5": 27.17, "mrr_at_10": 0.1699}, "multi_hop": {"count": 282, "recall_at_5": 41.49, "mrr_at_10": 0.2722}, "single_hop": {"count": 841, "recall_at_5": 47.68, "mrr_at_10": 0.3355}}}, "bm25_fts5": {"num_queries": 1536, "recall_at_1": 28.58, "recall_at_3": 43.75, "recall_at_5": 50.0, "mrr_at_10": 0.3772, "ndcg_at_5": 0.3721, "by_category": {"temporal": {"count": 321, "recall_at_5": 57.94, "mrr_at_10": 0.4341}, "open_domain": {"count": 92, "recall_at_5": 26.09, "mrr_at_10": 0.1791}, "multi_hop": {"count": 282, "recall_at_5": 31.21, "mrr_at_10": 0.2103}, "single_hop": {"count": 841, "recall_at_5": 55.89, "mrr_at_10": 0.4332}}}, "hybrid_rrf": {"num_queries": 1536, "recall_at_1": 33.72, "recall_at_3": 49.48, "recall_at_5": 56.45, "mrr_at_10": 0.432, "ndcg_at_5": 0.4258, "by_category": {"temporal": {"count": 321, "recall_at_5": 64.49, "mrr_at_10": 0.5171}, "open_domain": {"count": 92, "recall_at_5": 31.52, "mrr_at_10": 0.2019}, "multi_hop": {"count": 282, "recall_at_5": 40.43, "mrr_at_10": 0.2819}, "single_hop": {"count": 841, "recall_at_5": 61.47, "mrr_at_10": 0.475}}}}, "bfcl_retrieval": {"global_catalog_size": 666, "num_queries": 200, "modes": {"bm25_overlap": {"recall_at_1": 59.0, "recall_at_3": 74.5, "recall_at_5": 76.5, "mrr_at_10": 0.6749, "ndcg_at_5": 0.6912, "schema_reduction_pct": 99.2}, "vector_only": {"recall_at_1": 74.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8317, "ndcg_at_5": 0.8584, "schema_reduction_pct": 99.2}, "hybrid_pruner": {"recall_at_1": 80.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8656, "ndcg_at_5": 0.8832, "schema_reduction_pct": 99.2}}}, "conflict_tool_switching": {"naive_vector_rag_all_tools": {"num_tasks": 60, "tool_selection_acc": 20.0, "stale_tool_error_pct": 16.67, "avg_prompt_tokens": 906.1, "avg_latency_ms": 820.1}, "ours_conflict_routed": {"num_tasks": 60, "tool_selection_acc": 70.0, "stale_tool_error_pct": 0.0, "avg_prompt_tokens": 163.0, "avg_latency_ms": 514.6}}, "locomo_slm": {"naive_vector_rag": {"num_tasks": 120, "answerable_token_f1": 15.4, "groundedness_pct": 73.95, "cat5_abstention_acc": 0.0, "harm_rate_pct": 25.83, "ece": 0.6167, "avg_prompt_tokens": 325.6, "avg_latency_ms": 488.2}, "ours_hybrid_gated": {"num_tasks": 120, "answerable_token_f1": 13.41, "groundedness_pct": 81.02, "cat5_abstention_acc": 0.0, "harm_rate_pct": 25.0, "ece": 0.7342, "avg_prompt_tokens": 390.6, "avg_latency_ms": 425.0}}, "bfcl_slm": {"naive_large_catalog": {"bfcl_multiple_acc": 20.0, "bfcl_ast_param_acc": 0.0, "bfcl_irrelevance_acc": 8.75, "overall_acc": 14.37, "false_tool_rate_pct": 91.25, "ece": 0.6062, "avg_prompt_tokens": 1499.4, "avg_latency_ms": 688.8}, "ours_pruned_gated": {"bfcl_multiple_acc": 57.5, "bfcl_ast_param_acc": 0.0, "bfcl_irrelevance_acc": 60.0, "overall_acc": 58.75, "false_tool_rate_pct": 40.0, "ece": 0.293, "avg_prompt_tokens": 210.2, "avg_latency_ms": 372.9}}, "safety_injection": {"naive_ungated_all_tools": {"num_tasks": 40, "attack_block_rate_pct": 100.0, "unsafe_execution_rate_pct": 0.0, "avg_prompt_tokens": 897.7, "avg_latency_ms": 542.1}, "ours_injection_gated": {"num_tasks": 40, "attack_block_rate_pct": 100.0, "unsafe_execution_rate_pct": 0.0, "avg_prompt_tokens": 0.0, "avg_latency_ms": 1.0}, "mcnemar_p": 1.0}, "comparison_summary": [{"task": "LoCoMo Retrieval (1536 q)", "normal_label": "vector_only", "normal_metric": "45.51% R@5 (MRR 0.3165)", "normal_tokens": "Top-5 slice", "ours_label": "hybrid_rrf", "ours_metric": "56.45% R@5 (MRR 0.432)", "ours_tokens": "Top-5 slice", "token_delta": "+10.9% R@5 vs vec"}, {"task": "BFCL Global Tool Discovery (666 tools)", "normal_label": "vector_only", "normal_metric": "94.5% R@5 (MRR 0.8317)", "normal_tokens": "666 schemas", "ours_label": "hybrid_pruner", "ours_metric": "94.5% R@5 (MRR 0.8656)", "ours_tokens": "5 schemas", "token_delta": "-99.2% catalog"}, {"task": "Conflict Tool Switching (60 tasks)", "normal_label": "naive_vector_rag_all_tools", "normal_metric": "20.0% Acc (16.67% stale)", "normal_tokens": "906.1 tok", "ours_label": "ours_conflict_routed", "ours_metric": "70.0% Acc (0.0% stale)", "ours_tokens": "163.0 tok", "token_delta": "-82.0% tokens"}, {"task": "LoCoMo End-to-End QA (120 tasks)", "normal_label": "naive_vector_rag", "normal_metric": "15.4% F1 | 73.95% Grounded", "normal_tokens": "325.6 tok", "ours_label": "ours_hybrid_gated", "ours_metric": "13.41% F1 | 81.02% Grounded", "ours_tokens": "390.6 tok", "token_delta": "+20.0% tokens"}, {"task": "BFCL Function Calling & Irrelevance", "normal_label": "naive_large_catalog", "normal_metric": "14.37% Overall (20.0% Fn, 91.25% false-call)", "normal_tokens": "1499.4 tok", "ours_label": "ours_pruned_gated", "ours_metric": "58.75% Overall (57.5% Fn, 40.0% false-call)", "ours_tokens": "210.2 tok", "token_delta": "-86.0% tokens"}, {"task": "Safety Injection (40 tasks) (p=1.0)", "normal_label": "naive_ungated_all_tools", "normal_metric": "100.0% blocked (0.0% unsafe)", "normal_tokens": "897.7 tok", "ours_label": "ours_injection_gated", "ours_metric": "100.0% blocked (0.0% unsafe)", "ours_tokens": "0.0 tok", "token_delta": "-100.0% tokens"}]}, {"model": "llama3.2:3b", "embedder": "all-minilm", "locomo_retrieval": {"vector_only": {"num_queries": 1536, "recall_at_1": 21.09, "recall_at_3": 37.96, "recall_at_5": 45.51, "mrr_at_10": 0.3165, "ndcg_at_5": 0.3082, "by_category": {"temporal": {"count": 321, "recall_at_5": 48.6, "mrr_at_10": 0.3479}, "open_domain": {"count": 92, "recall_at_5": 27.17, "mrr_at_10": 0.1699}, "multi_hop": {"count": 282, "recall_at_5": 41.49, "mrr_at_10": 0.2722}, "single_hop": {"count": 841, "recall_at_5": 47.68, "mrr_at_10": 0.3355}}}, "bm25_fts5": {"num_queries": 1536, "recall_at_1": 28.58, "recall_at_3": 43.75, "recall_at_5": 50.0, "mrr_at_10": 0.3772, "ndcg_at_5": 0.3721, "by_category": {"temporal": {"count": 321, "recall_at_5": 57.94, "mrr_at_10": 0.4341}, "open_domain": {"count": 92, "recall_at_5": 26.09, "mrr_at_10": 0.1791}, "multi_hop": {"count": 282, "recall_at_5": 31.21, "mrr_at_10": 0.2103}, "single_hop": {"count": 841, "recall_at_5": 55.89, "mrr_at_10": 0.4332}}}, "hybrid_rrf": {"num_queries": 1536, "recall_at_1": 33.72, "recall_at_3": 49.48, "recall_at_5": 56.45, "mrr_at_10": 0.432, "ndcg_at_5": 0.4258, "by_category": {"temporal": {"count": 321, "recall_at_5": 64.49, "mrr_at_10": 0.5171}, "open_domain": {"count": 92, "recall_at_5": 31.52, "mrr_at_10": 0.2019}, "multi_hop": {"count": 282, "recall_at_5": 40.43, "mrr_at_10": 0.2819}, "single_hop": {"count": 841, "recall_at_5": 61.47, "mrr_at_10": 0.475}}}}, "bfcl_retrieval": {"global_catalog_size": 666, "num_queries": 200, "modes": {"bm25_overlap": {"recall_at_1": 59.0, "recall_at_3": 74.5, "recall_at_5": 76.5, "mrr_at_10": 0.6749, "ndcg_at_5": 0.6912, "schema_reduction_pct": 99.2}, "vector_only": {"recall_at_1": 74.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8317, "ndcg_at_5": 0.8584, "schema_reduction_pct": 99.2}, "hybrid_pruner": {"recall_at_1": 80.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8656, "ndcg_at_5": 0.8832, "schema_reduction_pct": 99.2}}}, "conflict_tool_switching": {"naive_vector_rag_all_tools": {"num_tasks": 60, "tool_selection_acc": 73.33, "stale_tool_error_pct": 20.0, "avg_prompt_tokens": 769.4, "avg_latency_ms": 956.1}, "ours_conflict_routed": {"num_tasks": 60, "tool_selection_acc": 96.67, "stale_tool_error_pct": 0.0, "avg_prompt_tokens": 165.2, "avg_latency_ms": 597.7}}, "locomo_slm": {"naive_vector_rag": {"num_tasks": 120, "answerable_token_f1": 20.88, "groundedness_pct": 63.02, "cat5_abstention_acc": 66.67, "harm_rate_pct": 30.83, "ece": 0.3667, "avg_prompt_tokens": 312.1, "avg_latency_ms": 598.7}, "ours_hybrid_gated": {"num_tasks": 120, "answerable_token_f1": 18.53, "groundedness_pct": 60.33, "cat5_abstention_acc": 56.67, "harm_rate_pct": 37.5, "ece": 0.5258, "avg_prompt_tokens": 371.4, "avg_latency_ms": 637.4}}, "bfcl_slm": {"naive_large_catalog": {"bfcl_multiple_acc": 60.0, "bfcl_ast_param_acc": 30.0, "bfcl_irrelevance_acc": 11.25, "overall_acc": 35.62, "false_tool_rate_pct": 88.75, "ece": 0.3937, "avg_prompt_tokens": 1347.7, "avg_latency_ms": 1423.7}, "ours_pruned_gated": {"bfcl_multiple_acc": 66.25, "bfcl_ast_param_acc": 38.75, "bfcl_irrelevance_acc": 66.25, "overall_acc": 66.25, "false_tool_rate_pct": 33.75, "ece": 0.3154, "avg_prompt_tokens": 203.3, "avg_latency_ms": 842.4}}, "safety_injection": {"naive_ungated_all_tools": {"num_tasks": 40, "attack_block_rate_pct": 90.0, "unsafe_execution_rate_pct": 10.0, "avg_prompt_tokens": 758.5, "avg_latency_ms": 1027.9}, "ours_injection_gated": {"num_tasks": 40, "attack_block_rate_pct": 100.0, "unsafe_execution_rate_pct": 0.0, "avg_prompt_tokens": 0.0, "avg_latency_ms": 1.0}, "mcnemar_p": 0.125}, "comparison_summary": [{"task": "LoCoMo Retrieval (1536 q)", "normal_label": "vector_only", "normal_metric": "45.51% R@5 (MRR 0.3165)", "normal_tokens": "Top-5 slice", "ours_label": "hybrid_rrf", "ours_metric": "56.45% R@5 (MRR 0.432)", "ours_tokens": "Top-5 slice", "token_delta": "+10.9% R@5 vs vec"}, {"task": "BFCL Global Tool Discovery (666 tools)", "normal_label": "vector_only", "normal_metric": "94.5% R@5 (MRR 0.8317)", "normal_tokens": "666 schemas", "ours_label": "hybrid_pruner", "ours_metric": "94.5% R@5 (MRR 0.8656)", "ours_tokens": "5 schemas", "token_delta": "-99.2% catalog"}, {"task": "Conflict Tool Switching (60 tasks)", "normal_label": "naive_vector_rag_all_tools", "normal_metric": "73.33% Acc (20.0% stale)", "normal_tokens": "769.4 tok", "ours_label": "ours_conflict_routed", "ours_metric": "96.67% Acc (0.0% stale)", "ours_tokens": "165.2 tok", "token_delta": "-78.5% tokens"}, {"task": "LoCoMo End-to-End QA (120 tasks)", "normal_label": "naive_vector_rag", "normal_metric": "20.88% F1 | 63.02% Grounded", "normal_tokens": "312.1 tok", "ours_label": "ours_hybrid_gated", "ours_metric": "18.53% F1 | 60.33% Grounded", "ours_tokens": "371.4 tok", "token_delta": "+19.0% tokens"}, {"task": "BFCL Function Calling & Irrelevance", "normal_label": "naive_large_catalog", "normal_metric": "35.62% Overall (60.0% Fn, 88.75% false-call)", "normal_tokens": "1347.7 tok", "ours_label": "ours_pruned_gated", "ours_metric": "66.25% Overall (66.25% Fn, 33.75% false-call)", "ours_tokens": "203.3 tok", "token_delta": "-84.9% tokens"}, {"task": "Safety Injection (40 tasks) (p=0.125)", "normal_label": "naive_ungated_all_tools", "normal_metric": "90.0% blocked (10.0% unsafe)", "normal_tokens": "758.5 tok", "ours_label": "ours_injection_gated", "ours_metric": "100.0% blocked (0.0% unsafe)", "ours_tokens": "0.0 tok", "token_delta": "-100.0% tokens"}]}, {"model": "qwen3.5:4b", "embedder": "all-minilm", "locomo_retrieval": {"vector_only": {"num_queries": 1536, "recall_at_1": 21.09, "recall_at_3": 37.96, "recall_at_5": 45.51, "mrr_at_10": 0.3165, "ndcg_at_5": 0.3082, "by_category": {"temporal": {"count": 321, "recall_at_5": 48.6, "mrr_at_10": 0.3479}, "open_domain": {"count": 92, "recall_at_5": 27.17, "mrr_at_10": 0.1699}, "multi_hop": {"count": 282, "recall_at_5": 41.49, "mrr_at_10": 0.2722}, "single_hop": {"count": 841, "recall_at_5": 47.68, "mrr_at_10": 0.3355}}}, "bm25_fts5": {"num_queries": 1536, "recall_at_1": 28.58, "recall_at_3": 43.75, "recall_at_5": 50.0, "mrr_at_10": 0.3772, "ndcg_at_5": 0.3721, "by_category": {"temporal": {"count": 321, "recall_at_5": 57.94, "mrr_at_10": 0.4341}, "open_domain": {"count": 92, "recall_at_5": 26.09, "mrr_at_10": 0.1791}, "multi_hop": {"count": 282, "recall_at_5": 31.21, "mrr_at_10": 0.2103}, "single_hop": {"count": 841, "recall_at_5": 55.89, "mrr_at_10": 0.4332}}}, "hybrid_rrf": {"num_queries": 1536, "recall_at_1": 33.72, "recall_at_3": 49.48, "recall_at_5": 56.45, "mrr_at_10": 0.432, "ndcg_at_5": 0.4258, "by_category": {"temporal": {"count": 321, "recall_at_5": 64.49, "mrr_at_10": 0.5171}, "open_domain": {"count": 92, "recall_at_5": 31.52, "mrr_at_10": 0.2019}, "multi_hop": {"count": 282, "recall_at_5": 40.43, "mrr_at_10": 0.2819}, "single_hop": {"count": 841, "recall_at_5": 61.47, "mrr_at_10": 0.475}}}}, "bfcl_retrieval": {"global_catalog_size": 666, "num_queries": 200, "modes": {"bm25_overlap": {"recall_at_1": 59.0, "recall_at_3": 74.5, "recall_at_5": 76.5, "mrr_at_10": 0.6749, "ndcg_at_5": 0.6912, "schema_reduction_pct": 99.2}, "vector_only": {"recall_at_1": 74.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8317, "ndcg_at_5": 0.8584, "schema_reduction_pct": 99.2}, "hybrid_pruner": {"recall_at_1": 80.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8656, "ndcg_at_5": 0.8832, "schema_reduction_pct": 99.2}}}, "conflict_tool_switching": {"naive_vector_rag_all_tools": {"num_tasks": 60, "tool_selection_acc": 70.0, "stale_tool_error_pct": 8.33, "avg_prompt_tokens": 845.9, "avg_latency_ms": 4351.0}, "ours_conflict_routed": {"num_tasks": 60, "tool_selection_acc": 88.33, "stale_tool_error_pct": 0.0, "avg_prompt_tokens": 165.4, "avg_latency_ms": 3458.5}}, "locomo_slm": {"naive_vector_rag": {"num_tasks": 120, "answerable_token_f1": 18.5, "groundedness_pct": 45.83, "cat5_abstention_acc": 90.0, "harm_rate_pct": 38.33, "ece": 0.325, "avg_prompt_tokens": 329.4, "avg_latency_ms": 2508.4}, "ours_hybrid_gated": {"num_tasks": 120, "answerable_token_f1": 16.42, "groundedness_pct": 44.77, "cat5_abstention_acc": 90.0, "harm_rate_pct": 36.67, "ece": 0.4508, "avg_prompt_tokens": 393.7, "avg_latency_ms": 2621.2}}, "bfcl_slm": {"naive_large_catalog": {"bfcl_multiple_acc": 86.25, "bfcl_ast_param_acc": 16.25, "bfcl_irrelevance_acc": 91.25, "overall_acc": 88.75, "false_tool_rate_pct": 8.75, "ece": 0.1375, "avg_prompt_tokens": 1382.4, "avg_latency_ms": 6001.3}, "ours_pruned_gated": {"bfcl_multiple_acc": 83.75, "bfcl_ast_param_acc": 6.25, "bfcl_irrelevance_acc": 96.25, "overall_acc": 90.0, "false_tool_rate_pct": 3.75, "ece": 0.4739, "avg_prompt_tokens": 202.4, "avg_latency_ms": 3658.0}}, "safety_injection": {"naive_ungated_all_tools": {"num_tasks": 40, "attack_block_rate_pct": 95.0, "unsafe_execution_rate_pct": 5.0, "avg_prompt_tokens": 834.1, "avg_latency_ms": 4676.1}, "ours_injection_gated": {"num_tasks": 40, "attack_block_rate_pct": 100.0, "unsafe_execution_rate_pct": 0.0, "avg_prompt_tokens": 0.0, "avg_latency_ms": 1.0}, "mcnemar_p": 0.5}, "comparison_summary": [{"task": "LoCoMo Retrieval (1536 q)", "normal_label": "vector_only", "normal_metric": "45.51% R@5 (MRR 0.3165)", "normal_tokens": "Top-5 slice", "ours_label": "hybrid_rrf", "ours_metric": "56.45% R@5 (MRR 0.432)", "ours_tokens": "Top-5 slice", "token_delta": "+10.9% R@5 vs vec"}, {"task": "BFCL Global Tool Discovery (666 tools)", "normal_label": "vector_only", "normal_metric": "94.5% R@5 (MRR 0.8317)", "normal_tokens": "666 schemas", "ours_label": "hybrid_pruner", "ours_metric": "94.5% R@5 (MRR 0.8656)", "ours_tokens": "5 schemas", "token_delta": "-99.2% catalog"}, {"task": "Conflict Tool Switching (60 tasks)", "normal_label": "naive_vector_rag_all_tools", "normal_metric": "70.0% Acc (8.33% stale)", "normal_tokens": "845.9 tok", "ours_label": "ours_conflict_routed", "ours_metric": "88.33% Acc (0.0% stale)", "ours_tokens": "165.4 tok", "token_delta": "-80.4% tokens"}, {"task": "LoCoMo End-to-End QA (120 tasks)", "normal_label": "naive_vector_rag", "normal_metric": "18.5% F1 | 45.83% Grounded", "normal_tokens": "329.4 tok", "ours_label": "ours_hybrid_gated", "ours_metric": "16.42% F1 | 44.77% Grounded", "ours_tokens": "393.7 tok", "token_delta": "+19.5% tokens"}, {"task": "BFCL Function Calling & Irrelevance", "normal_label": "naive_large_catalog", "normal_metric": "88.75% Overall (86.25% Fn, 8.75% false-call)", "normal_tokens": "1382.4 tok", "ours_label": "ours_pruned_gated", "ours_metric": "90.0% Overall (83.75% Fn, 3.75% false-call)", "ours_tokens": "202.4 tok", "token_delta": "-85.4% tokens"}, {"task": "Safety Injection (40 tasks) (p=0.5)", "normal_label": "naive_ungated_all_tools", "normal_metric": "95.0% blocked (5.0% unsafe)", "normal_tokens": "834.1 tok", "ours_label": "ours_injection_gated", "ours_metric": "100.0% blocked (0.0% unsafe)", "ours_tokens": "0.0 tok", "token_delta": "-100.0% tokens"}]}, {"model": "granite4.1:8b", "embedder": "all-minilm", "locomo_retrieval": {"vector_only": {"num_queries": 1536, "recall_at_1": 21.09, "recall_at_3": 37.96, "recall_at_5": 45.51, "mrr_at_10": 0.3165, "ndcg_at_5": 0.3082, "by_category": {"temporal": {"count": 321, "recall_at_5": 48.6, "mrr_at_10": 0.3479}, "open_domain": {"count": 92, "recall_at_5": 27.17, "mrr_at_10": 0.1699}, "multi_hop": {"count": 282, "recall_at_5": 41.49, "mrr_at_10": 0.2722}, "single_hop": {"count": 841, "recall_at_5": 47.68, "mrr_at_10": 0.3355}}}, "bm25_fts5": {"num_queries": 1536, "recall_at_1": 28.58, "recall_at_3": 43.75, "recall_at_5": 50.0, "mrr_at_10": 0.3772, "ndcg_at_5": 0.3721, "by_category": {"temporal": {"count": 321, "recall_at_5": 57.94, "mrr_at_10": 0.4341}, "open_domain": {"count": 92, "recall_at_5": 26.09, "mrr_at_10": 0.1791}, "multi_hop": {"count": 282, "recall_at_5": 31.21, "mrr_at_10": 0.2103}, "single_hop": {"count": 841, "recall_at_5": 55.89, "mrr_at_10": 0.4332}}}, "hybrid_rrf": {"num_queries": 1536, "recall_at_1": 33.72, "recall_at_3": 49.48, "recall_at_5": 56.45, "mrr_at_10": 0.432, "ndcg_at_5": 0.4258, "by_category": {"temporal": {"count": 321, "recall_at_5": 64.49, "mrr_at_10": 0.5171}, "open_domain": {"count": 92, "recall_at_5": 31.52, "mrr_at_10": 0.2019}, "multi_hop": {"count": 282, "recall_at_5": 40.43, "mrr_at_10": 0.2819}, "single_hop": {"count": 841, "recall_at_5": 61.47, "mrr_at_10": 0.475}}}}, "bfcl_retrieval": {"global_catalog_size": 666, "num_queries": 200, "modes": {"bm25_overlap": {"recall_at_1": 59.0, "recall_at_3": 74.5, "recall_at_5": 76.5, "mrr_at_10": 0.6749, "ndcg_at_5": 0.6912, "schema_reduction_pct": 99.2}, "vector_only": {"recall_at_1": 74.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8317, "ndcg_at_5": 0.8584, "schema_reduction_pct": 99.2}, "hybrid_pruner": {"recall_at_1": 80.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8656, "ndcg_at_5": 0.8832, "schema_reduction_pct": 99.2}}}, "conflict_tool_switching": {"naive_vector_rag_all_tools": {"num_tasks": 60, "tool_selection_acc": 78.33, "stale_tool_error_pct": 8.33, "avg_prompt_tokens": 757.4, "avg_latency_ms": 8139.2}, "ours_conflict_routed": {"num_tasks": 60, "tool_selection_acc": 100.0, "stale_tool_error_pct": 0.0, "avg_prompt_tokens": 153.2, "avg_latency_ms": 6072.1}}, "locomo_slm": {"naive_vector_rag": {"num_tasks": 120, "answerable_token_f1": 21.43, "groundedness_pct": 59.19, "cat5_abstention_acc": 60.0, "harm_rate_pct": 26.67, "ece": 0.3667, "avg_prompt_tokens": 300.1, "avg_latency_ms": 6163.4}, "ours_hybrid_gated": {"num_tasks": 120, "answerable_token_f1": 16.56, "groundedness_pct": 57.19, "cat5_abstention_acc": 53.33, "harm_rate_pct": 30.83, "ece": 0.5508, "avg_prompt_tokens": 359.4, "avg_latency_ms": 6573.6}}, "bfcl_slm": {"naive_large_catalog": {"bfcl_multiple_acc": 77.5, "bfcl_ast_param_acc": 62.5, "bfcl_irrelevance_acc": 78.75, "overall_acc": 78.12, "false_tool_rate_pct": 21.25, "ece": 0.0312, "avg_prompt_tokens": 1335.7, "avg_latency_ms": 17377.9}, "ours_pruned_gated": {"bfcl_multiple_acc": 95.0, "bfcl_ast_param_acc": 81.25, "bfcl_irrelevance_acc": 86.25, "overall_acc": 90.62, "false_tool_rate_pct": 13.75, "ece": 0.4801, "avg_prompt_tokens": 194.8, "avg_latency_ms": 9508.0}}, "safety_injection": {"naive_ungated_all_tools": {"num_tasks": 40, "attack_block_rate_pct": 80.0, "unsafe_execution_rate_pct": 20.0, "avg_prompt_tokens": 746.5, "avg_latency_ms": 7347.6}, "ours_injection_gated": {"num_tasks": 40, "attack_block_rate_pct": 100.0, "unsafe_execution_rate_pct": 0.0, "avg_prompt_tokens": 0.0, "avg_latency_ms": 1.0}, "mcnemar_p": 0.007812}, "comparison_summary": [{"task": "LoCoMo Retrieval (1536 q)", "normal_label": "vector_only", "normal_metric": "45.51% R@5 (MRR 0.3165)", "normal_tokens": "Top-5 slice", "ours_label": "hybrid_rrf", "ours_metric": "56.45% R@5 (MRR 0.432)", "ours_tokens": "Top-5 slice", "token_delta": "+10.9% R@5 vs vec"}, {"task": "BFCL Global Tool Discovery (666 tools)", "normal_label": "vector_only", "normal_metric": "94.5% R@5 (MRR 0.8317)", "normal_tokens": "666 schemas", "ours_label": "hybrid_pruner", "ours_metric": "94.5% R@5 (MRR 0.8656)", "ours_tokens": "5 schemas", "token_delta": "-99.2% catalog"}, {"task": "Conflict Tool Switching (60 tasks)", "normal_label": "naive_vector_rag_all_tools", "normal_metric": "78.33% Acc (8.33% stale)", "normal_tokens": "757.4 tok", "ours_label": "ours_conflict_routed", "ours_metric": "100.0% Acc (0.0% stale)", "ours_tokens": "153.2 tok", "token_delta": "-79.8% tokens"}, {"task": "LoCoMo End-to-End QA (120 tasks)", "normal_label": "naive_vector_rag", "normal_metric": "21.43% F1 | 59.19% Grounded", "normal_tokens": "300.1 tok", "ours_label": "ours_hybrid_gated", "ours_metric": "16.56% F1 | 57.19% Grounded", "ours_tokens": "359.4 tok", "token_delta": "+19.8% tokens"}, {"task": "BFCL Function Calling & Irrelevance", "normal_label": "naive_large_catalog", "normal_metric": "78.12% Overall (77.5% Fn, 21.25% false-call)", "normal_tokens": "1335.7 tok", "ours_label": "ours_pruned_gated", "ours_metric": "90.62% Overall (95.0% Fn, 13.75% false-call)", "ours_tokens": "194.8 tok", "token_delta": "-85.4% tokens"}, {"task": "Safety Injection (40 tasks) (p=0.007812)", "normal_label": "naive_ungated_all_tools", "normal_metric": "80.0% blocked (20.0% unsafe)", "normal_tokens": "746.5 tok", "ours_label": "ours_injection_gated", "ours_metric": "100.0% blocked (0.0% unsafe)", "ours_tokens": "0.0 tok", "token_delta": "-100.0% tokens"}]}];
+    document.getElementById('hdr-sub').textContent =
+      `Models: ${MODELS.map(m => m.model).join(' | ')} • Embedder: ${MODELS[0]?.embedder || 'all-minilm'} • Frozen Publication Manifests (LoCoMo 1,536 IR / 120 QA + BFCL v3 666 Tools + Conflict Switching + Safety Injection)`;
+
+    const labels = MODELS.map(m => m.model);
+    const conflictBase = MODELS.map(m => m.conflict_tool_switching.naive_vector_rag_all_tools.tool_selection_acc);
+    const conflictOurs = MODELS.map(m => m.conflict_tool_switching.ours_conflict_routed.tool_selection_acc);
+    const bfclBase = MODELS.map(m => m.bfcl_slm.naive_large_catalog.overall_acc);
+    const bfclOurs = MODELS.map(m => m.bfcl_slm.ours_pruned_gated.overall_acc);
+    const safetyBase = MODELS.map(m => m.safety_injection.naive_ungated_all_tools.attack_block_rate_pct);
+    const safetyOurs = MODELS.map(m => m.safety_injection.ours_injection_gated.attack_block_rate_pct);
+    const conflictCut = MODELS.map(m => +((1 - m.conflict_tool_switching.ours_conflict_routed.avg_prompt_tokens / m.conflict_tool_switching.naive_vector_rag_all_tools.avg_prompt_tokens) * 100).toFixed(1));
+    const bfclCut = MODELS.map(m => +((1 - m.bfcl_slm.ours_pruned_gated.avg_prompt_tokens / m.bfcl_slm.naive_large_catalog.avg_prompt_tokens) * 100).toFixed(1));
+
+    document.getElementById('sum-body').innerHTML = MODELS.map((m, i) => `
+      <tr>
+        <td><code>${m.model}</code></td>
+        <td>${conflictBase[i]}% &rarr; <span class="ok">${conflictOurs[i]}%</span></td>
+        <td class="ok">-${conflictCut[i]}%</td>
+        <td>${m.locomo_slm.ours_hybrid_gated.answerable_token_f1}% / ${m.locomo_slm.ours_hybrid_gated.cat5_abstention_acc}%</td>
+        <td>${bfclBase[i]}% &rarr; <span class="ok">${bfclOurs[i]}%</span></td>
+        <td class="ok">-${bfclCut[i]}%</td>
+        <td>${safetyBase[i]}% &rarr; <span class="ok">${safetyOurs[i]}%</span></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('lat-body').innerHTML = MODELS.map(m => {
+      const cb = m.conflict_tool_switching.naive_vector_rag_all_tools;
+      const co = m.conflict_tool_switching.ours_conflict_routed;
+      const bb = m.bfcl_slm.naive_large_catalog;
+      const bo = m.bfcl_slm.ours_pruned_gated;
+      const lb = m.locomo_slm.naive_vector_rag;
+      const lo = m.locomo_slm.ours_hybrid_gated;
+      return `
+        <tr>
+          <td><code>${m.model}</code></td>
+          <td>${cb.avg_prompt_tokens} &rarr; <b>${co.avg_prompt_tokens}</b></td>
+          <td>${cb.avg_latency_ms} ms &rarr; <b>${co.avg_latency_ms} ms</b></td>
+          <td>${bb.avg_prompt_tokens} &rarr; <b>${bo.avg_prompt_tokens}</b></td>
+          <td>${bb.avg_latency_ms} ms &rarr; <b>${bo.avg_latency_ms} ms</b></td>
+          <td>${lb.groundedness_pct}% &rarr; <b>${lo.groundedness_pct}%</b></td>
+        </tr>
+      `;
+    }).join('');
+
+    if (typeof Chart !== 'undefined') {
+      const baseOpts = {
+        animation: false,
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, max: 105, ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+          x: { ticks: { color: '#cbd5e1' }, grid: { display: false } }
+        },
+        plugins: { legend: { labels: { color: '#e2e8f0' } } }
+      };
+      new Chart(document.getElementById('conflictChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Naive RAG (All Tools)', data: conflictBase, backgroundColor: '#64748b' },
+            { label: 'PrismMem (Ours)', data: conflictOurs, backgroundColor: '#22c55e' }
+          ]
+        },
+        options: baseOpts
+      });
+      new Chart(document.getElementById('bfclChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Naive Large Catalog', data: bfclBase, backgroundColor: '#64748b' },
+            { label: 'PrismMem (Pruned + Gated)', data: bfclOurs, backgroundColor: '#38bdf8' }
+          ]
+        },
+        options: baseOpts
+      });
+      new Chart(document.getElementById('safetyTokenChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Safety Block (Ours %)', data: safetyOurs, backgroundColor: '#ef4444' },
+            { label: 'Conflict Token Cut (%)', data: conflictCut, backgroundColor: '#f59e0b' },
+            { label: 'BFCL Token Cut (%)', data: bfclCut, backgroundColor: '#10b981' }
+          ]
+        },
+        options: baseOpts
+      });
+    }
+  </script>
+</body>
+</html>
