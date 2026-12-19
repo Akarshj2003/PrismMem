@@ -1,6 +1,6 @@
 # Research & Engineering Plan: Classifier-Routed MCP Memory & Tool Plane for Small Language Models
 
-**Workspace:** `d:\stu\fun speck`  
+**Workspace:** `d:\stu\PrismMem`  
 **Created:** 2026-12-18  
 **Target Outcome:** Reproducible open-source prototype + peer-reviewed research paper (conference/workshop or journal)
 

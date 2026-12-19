@@ -1,6 +1,6 @@
 # Research Paper Planning: AI Agent Memory & Small-Model RAG
 
-**Workspace:** `d:\stu\fun speck`  
+**Workspace:** `d:\stu\PrismMem`  
 **Saved:** 2026-12-18  
 **Focus Area:** Making AI agent memory and Retrieval-Augmented Generation (RAG) work reliably and efficiently with Small Language Models (SLMs, ~1.5B–8B parameters).
 
