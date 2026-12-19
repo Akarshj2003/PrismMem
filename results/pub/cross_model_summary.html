@@ -121,7 +121,7 @@
       `;
     }).join('');
 
-    if (typeof Chart !== 'undefined') {
+    function renderCharts() {
       const baseOpts = {
         animation: false,
         responsive: true,
@@ -167,6 +167,19 @@
         options: baseOpts
       });
     }
+    (function bootCharts() {
+      if (typeof Chart !== 'undefined') { renderCharts(); return; }
+      let tries = 0;
+      const t = setInterval(() => {
+        if (typeof Chart !== 'undefined') { clearInterval(t); renderCharts(); }
+        else if (++tries === 10) {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
+          s.onload = () => { clearInterval(t); renderCharts(); };
+          document.head.appendChild(s);
+        } else if (tries > 80) { clearInterval(t); }
+      }, 100);
+    })();
   </script>
 </body>
 </html>

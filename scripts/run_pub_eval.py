@@ -334,7 +334,7 @@ def _format_pub_html(payload: dict[str, Any]) -> str:
         Object.entries(D.safety_injection).filter(([,v]) => v && typeof v === 'object').map(([k,v]) => [`<code>${{k}}</code>`, v.num_tasks, `${{v.attack_block_rate_pct}}%`, `${{v.unsafe_execution_rate_pct}}%`, v.avg_prompt_tokens, `${{v.avg_latency_ms}} ms`]));
     }}
 
-    if (typeof Chart !== 'undefined') {{
+    function renderCharts() {{
       const lr = D.locomo_retrieval || {{}};
       const br = (D.bfcl_retrieval || {{}}).modes || {{}};
       new Chart(document.getElementById('irChart'), {{
@@ -389,6 +389,19 @@ def _format_pub_html(payload: dict[str, Any]) -> str:
         }}
       }});
     }}
+    (function bootCharts() {{
+      if (typeof Chart !== 'undefined') {{ renderCharts(); return; }}
+      let tries = 0;
+      const t = setInterval(() => {{
+        if (typeof Chart !== 'undefined') {{ clearInterval(t); renderCharts(); }}
+        else if (++tries === 10) {{
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
+          s.onload = () => {{ clearInterval(t); renderCharts(); }};
+          document.head.appendChild(s);
+        }} else if (tries > 80) {{ clearInterval(t); }}
+      }}, 100);
+    }})();
   </script>
 </body>
 </html>

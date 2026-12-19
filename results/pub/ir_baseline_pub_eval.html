@@ -78,7 +78,7 @@
         Object.entries(D.bfcl_slm).map(([k,v]) => [`<code>${k}</code>`, `${v.bfcl_multiple_acc}%`, `${v.bfcl_ast_param_acc}%`, `${v.bfcl_irrelevance_acc}%`, `${v.overall_acc}%`, `${v.false_tool_rate_pct}%`, v.avg_prompt_tokens]));
     }
 
-    if (typeof Chart !== 'undefined') {
+    function renderCharts() {
       const lr = D.locomo_retrieval || {};
       const br = (D.bfcl_retrieval || {}).modes || {};
       new Chart(document.getElementById('irChart'), {
@@ -117,6 +117,19 @@
         }
       });
     }
+    (function bootCharts() {
+      if (typeof Chart !== 'undefined') { renderCharts(); return; }
+      let tries = 0;
+      const t = setInterval(() => {
+        if (typeof Chart !== 'undefined') { clearInterval(t); renderCharts(); }
+        else if (++tries === 10) {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
+          s.onload = () => { clearInterval(t); renderCharts(); };
+          document.head.appendChild(s);
+        } else if (tries > 80) { clearInterval(t); }
+      }, 100);
+    })();
   </script>
 </body>
 </html>

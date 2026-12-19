@@ -92,7 +92,7 @@ def _format_combined_html(all_reports: dict[str, dict[str, Any]]) -> str:
       </tr>
     `).join('');
 
-    if (typeof Chart !== 'undefined') {{
+    function renderCharts() {{
       const models = [...new Set(ROWS.map(r => r.model))];
       const byMethod = (m) => models.map(mod => (ROWS.find(r => r.model === mod && r.method === m) || {{}}).accuracy_pct || 0);
       new Chart(document.getElementById('cmpChart'), {{
@@ -113,6 +113,19 @@ def _format_combined_html(all_reports: dict[str, dict[str, Any]]) -> str:
         }}
       }});
     }}
+    (function bootCharts() {{
+      if (typeof Chart !== 'undefined') {{ renderCharts(); return; }}
+      let tries = 0;
+      const t = setInterval(() => {{
+        if (typeof Chart !== 'undefined') {{ clearInterval(t); renderCharts(); }}
+        else if (++tries === 10) {{
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
+          s.onload = () => {{ clearInterval(t); renderCharts(); }};
+          document.head.appendChild(s);
+        }} else if (tries > 80) {{ clearInterval(t); }}
+      }}, 100);
+    }})();
   </script>
 </body>
 </html>
