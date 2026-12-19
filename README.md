@@ -138,6 +138,20 @@ Source: [results/pub/cross_model_summary.md](results/pub/cross_model_summary.md)
   </tbody>
 </table>
 
+### 📄 Interactive HTML & Benchmark Reports (`results/`)
+
+All multi-model sweep reports and diagnostic evaluations are saved under [`results/`](results/) as self-contained HTML dashboards alongside their Markdown and JSON data files (open any `.html` file locally in a browser to inspect interactive charts and per-task breakdowns):
+
+| Report | Scope | Interactive HTML | Markdown / JSON |
+| :--- | :--- | :--- | :--- |
+| **Cross-Model Summary** | Aggregate metrics across all 4 SLM scales | — | [`cross_model_summary.md`](results/pub/cross_model_summary.md) · [`json`](results/pub/cross_model_summary.json) |
+| **`gemma3:270m` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`gemma3_270m_pub_eval.html`](results/pub/gemma3_270m_pub_eval.html) | [`md`](results/pub/gemma3_270m_pub_eval.md) · [`json`](results/pub/gemma3_270m_pub_eval.json) |
+| **`llama3.2:3b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`llama32_3b_pub_eval.html`](results/pub/llama32_3b_pub_eval.html) | [`md`](results/pub/llama32_3b_pub_eval.md) · [`json`](results/pub/llama32_3b_pub_eval.json) |
+| **`qwen3.5:4b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`qwen35_4b_pub_eval.html`](results/pub/qwen35_4b_pub_eval.html) | [`md`](results/pub/qwen35_4b_pub_eval.md) · [`json`](results/pub/qwen35_4b_pub_eval.json) |
+| **`granite4.1:8b` Sweep** | Conflict, LoCoMo, BFCL v3 & Safety | [`granite41_8b_pub_eval.html`](results/pub/granite41_8b_pub_eval.html) | [`md`](results/pub/granite41_8b_pub_eval.md) · [`json`](results/pub/granite41_8b_pub_eval.json) |
+| **IR + Tool Retrieval Baseline** | LoCoMo (1,536 q) & BFCL v3 (666 tools) | [`ir_baseline_pub_eval.html`](results/pub/ir_baseline_pub_eval.html) | [`md`](results/pub/ir_baseline_pub_eval.md) · [`json`](results/pub/ir_baseline_pub_eval.json) |
+| **`qwen3.5:4b` 4-Way Diagnostic** | Ablation across 4 routing/memory modes | [`qwen35_4b_eval.html`](results/qwen35_4b_eval.html) | [`md`](results/qwen35_4b_eval.md) · [`json`](results/qwen35_4b_eval.json) |
+
 ---
 
 ## 🖼 Visual Showcase
@@ -214,6 +228,9 @@ PYTHONPATH=src python scripts/run_pub_eval.py --model qwen3.5:4b
 
 # 4-way diagnostic benchmark & HTML report
 PYTHONPATH=src python scripts/run_eval.py --model qwen3.5:4b
+
+# Sequential multi-model publication sweep across all 4 models (generates results/pub/*)
+PYTHONPATH=src python scripts/run_cross_model_sweep.py
 ```
 
 ---
@@ -225,7 +242,8 @@ PYTHONPATH=src python scripts/run_eval.py --model qwen3.5:4b
 | `src/edge_mcp_memory/` | Core package (MCP server, memory store, classifier, router, benchmarks, Flask UI) |
 | `scripts/` | CLI runners for evaluation, public benchmarks, and evidence screenshot capture |
 | `tests/` | Automated unit test suite (`pytest`) |
-| `results/pub/` | Cross-model publication benchmark summaries (`.json`, `.md`, `.html`) |
+| `results/` | 4-way diagnostic report (`qwen35_4b_eval.html`, `.md`, `.json`) and `live_eval_progress.json` |
+| `results/pub/` | Multi-model sweep reports (`*_pub_eval.html`, `.md`, `.json`) and `cross_model_summary.*` |
 | `results/evidence/` | UI and evaluation report screenshots |
 | `sample_files/` | Sample documents (`.pdf`, `.md`) for testing upload & indexing in `/chat` |
 | `src/README.md` | Detailed developer & UI guide |
