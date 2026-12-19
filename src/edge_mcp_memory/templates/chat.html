@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edge MCP Agent Chat &amp; Document Memory</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8;
+      --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 18px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    .container { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .header h1 { margin: 0; font-size: 20px; }
+    .nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .nav a, button, select {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 6px; font-size: 13px; text-decoration: none; cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .dropzone {
+      border: 1px dashed var(--accent); border-radius: 8px; padding: 14px; text-align: center;
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .chat-box { height: 430px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .msg { padding: 10px 14px; border-radius: 8px; max-width: 90%; font-size: 14px; line-height: 1.5; }
+    .msg.user { align-self: flex-end; background: #1d4ed8; color: #fff; white-space: pre-wrap; }
+    .msg.bot { align-self: flex-start; background: #0f172a; border: 1px solid var(--border); }
+    .msg.bot p { margin: 0 0 8px 0; }
+    .msg.bot p:last-child { margin-bottom: 0; }
+    .msg.bot ul { margin: 4px 0 8px 18px; padding: 0; }
+    .msg.bot li { margin: 2px 0; }
+    .msg.bot code { background: #1e293b; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; color: #7dd3fc; }
+    .msg.bot pre { background: #1e293b; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12.5px; margin: 6px 0; }
+    .msg.thinking { color: var(--accent); border-style: dashed; display: flex; align-items: center; gap: 8px; }
+    .dots span { animation: pulse 1.2s infinite ease-in-out; display: inline-block; }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    .timing-bar { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
+    .composer { display: flex; gap: 8px; }
+    .composer input {
+      flex: 1; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 10px 12px; font-size: 14px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; padding: 4px 8px; border-radius: 999px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); }
+    .pill.ok { border-color: var(--ok); color: var(--ok); }
+    .mem-item { font-size: 12px; padding: 6px 8px; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Edge MCP Agent Chat &amp; Document Memory</h1>
+        <div class="sub">Streaming local inference, file ingestion, and classifier-pruned MCP tool routing</div>
+      </div>
+      <div class="nav">
+        <a href="/">Hardware &amp; Benchmark Monitor</a>
+        <span id="vram-pill" class="pill">VRAM: Checking...</span>
+        <select id="model-select" aria-label="Local SLM Model">
+          <option value="">Detecting Ollama models...</option>
+        </select>
+        <button id="load-btn" class="primary" type="button">Load Model</button>
+        <button id="reset-btn" type="button">Clear Memory &amp; Unload</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="label">1. Upload File into MCP Memory</div>
+          <div class="dropzone">
+            <input id="file-input" type="file" accept=".pdf,.md,.txt,.json,.csv" style="width:100%; font-size:12px;" />
+            <div style="margin-top:8px;">
+              <button id="upload-btn" class="primary" type="button">Upload &amp; Index</button>
+            </div>
+          </div>
+          <div id="upload-status" class="sub">Supports .pdf, .md, .txt, .json, .csv (test files ready in sample_files/).</div>
+        </div>
+
+        <div class="card">
+          <div class="label">2. Last Turn Router &amp; Speed Telemetry</div>
+          <div id="telemetry-box" class="sub">Send a message to stream tokens and inspect Intent, Confidence, Speed, and Pruned MCP Tools.</div>
+        </div>
+
+        <div class="card">
+          <div class="label">3. Stored Memories (<span id="mem-count">0</span>)</div>
+          <div id="mem-list" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Interactive Edge Agent Chat</div>
+        <div id="chat-box" class="chat-box">
+          <div class="msg bot"><p>Click <b>Load Model</b> to pre-warm your model into VRAM, upload a file (such as <code>GuardMem_2612.12439v1.pdf</code> or <code>sample_edge_notes.md</code>), and chat with live token streaming.</p></div>
+        </div>
+        <div class="chips">
+          <button class="chip" data-q="Remember that my work bug tickets go in Linear.">Teach Preference</button>
+          <button class="chip" data-q="Create a bug ticket for the login crash.">Test Memory+Tool</button>
+          <button class="chip" data-q="Summarize the uploaded document.">Summarize PDF</button>
+          <button class="chip" data-q="What is my passport expiration date?">Test Abstention</button>
+        </div>
+        <form id="chat-form" class="composer">
+          <input id="chat-input" type="text" placeholder="Ask about uploaded files, save a preference, or request a tool action..." autocomplete="off" />
+          <button id="send-btn" class="primary" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById('chat-box');
+    const chatInput = document.getElementById('chat-input');
+    const vramPill = document.getElementById('vram-pill');
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatInline(s) {
+      return escapeHtml(s)
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    }
+
+    function renderMarkdown(raw) {
+      const lines = raw.replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      let inList = false;
+      let inCode = false;
+      let codeBuf = [];
+
+      for (const line of lines) {
+        if (line.trim().startsWith('```')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (!inCode) {
+            inCode = true;
+            codeBuf = [];
+          } else {
+            html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+            inCode = false;
+          }
+          continue;
+        }
+        if (inCode) { codeBuf.push(line); continue; }
+
+        const bullet = line.match(/^\s*[-*]\s+(.*)$/);
+        if (bullet) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${formatInline(bullet[1])}</li>`;
+          continue;
+        }
+        if (inList) { html += '</ul>'; inList = false; }
+
+        const heading = line.match(/^#{1,3}\s+(.*)$/);
+        if (heading) {
+          html += `<p><strong>${formatInline(heading[1])}</strong></p>`;
+        } else if (line.trim()) {
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      if (inCode) html += `<pre><code>${escapeHtml(codeBuf.join('\n'))}</code></pre>`;
+      return html || `<p>${escapeHtml(raw)}</p>`;
+    }
+
+    function appendMsg(text, who) {
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      if (who === 'bot') div.innerHTML = renderMarkdown(text);
+      else div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      return div;
+    }
+
+    function syncModelSelect(models, loaded) {
+      const sel = document.getElementById('model-select');
+      const prev = sel.value;
+      if (!models || !models.length) {
+        if (!sel.options.length || !sel.value) {
+          sel.innerHTML = '<option value="qwen3.5:4b">qwen3.5:4b</option><option value="gemma3:270m">gemma3:270m</option><option value="llama3.2:3b">llama3.2:3b</option><option value="granite4.1:8b">granite4.1:8b</option>';
+        }
+        return;
+      }
+      const loadedNames = new Set((loaded || []).map(m => m.name));
+      sel.innerHTML = models.map(m => {
+        const sizeLabel = m.size_gb >= 1 ? `${m.size_gb.toFixed(1)} GB` : `${Math.max(1, Math.round(m.size_bytes / (1024 * 1024)))} MB`;
+        const tag = loadedNames.has(m.name) ? ' • loaded' : '';
+        return `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${sizeLabel}${tag})</option>`;
+      }).join('');
+      const names = new Set(models.map(m => m.name));
+      if (prev && names.has(prev)) {
+        sel.value = prev;
+      } else if (loaded && loaded.length && names.has(loaded[0].name)) {
+        sel.value = loaded[0].name;
+      } else if (names.has('qwen3.5:4b')) {
+        sel.value = 'qwen3.5:4b';
+      }
+    }
+
+    async function refreshState() {
+      const res = await fetch('/api/chat/state');
+      const data = await res.json();
+      document.getElementById('mem-count').textContent = `${data.active_memories} active / ${data.total_memories} total`;
+      const loaded = data.loaded_models || [];
+      syncModelSelect(data.available_models || [], loaded);
+      if (loaded.length) {
+        vramPill.textContent = `Loaded: ${loaded.map(m => m.name).join(', ')}`;
+        vramPill.className = 'pill ok';
+      } else {
+        vramPill.textContent = 'VRAM: Idle';
+        vramPill.className = 'pill';
+      }
+      const list = document.getElementById('mem-list');
+      list.innerHTML = data.recent_memories.length
+        ? data.recent_memories.map(m => `<div class="mem-item">#${m.id}: ${escapeHtml(m.content)}</div>`).join('')
+        : '<div class="sub">No memories stored yet.</div>';
+    }
+
+    document.getElementById('load-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('load-btn');
+      const model = document.getElementById('model-select').value;
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+      vramPill.textContent = `Loading ${model}...`;
+      try {
+        const res = await fetch('/api/chat/load', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          appendMsg(`Load error: ${data.error || 'Failed'}`, 'bot');
+        } else {
+          appendMsg(`Model **${data.model}** pre-loaded into memory in **${(data.load_ms / 1000).toFixed(2)}s**. Ready for fast streaming.`, 'bot');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Load Model';
+        await refreshState();
+      }
+    });
+
+    document.getElementById('upload-btn').addEventListener('click', async () => {
+      const input = document.getElementById('file-input');
+      if (!input.files.length) {
+        document.getElementById('upload-status').textContent = 'Select a file first.';
+        return;
+      }
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      document.getElementById('upload-status').textContent = 'Extracting and indexing...';
+      const res = await fetch('/api/chat/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        document.getElementById('upload-status').textContent = data.error || 'Upload failed.';
+        return;
+      }
+      document.getElementById('upload-status').textContent =
+        `Indexed ${data.filename}: ${data.chunks_stored} chunks (${data.chars_extracted} chars).`;
+      appendMsg(`Uploaded **${data.filename}** (${data.chunks_stored} memory chunks indexed).`, 'bot');
+      await refreshState();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', async () => {
+      const model = document.getElementById('model-select').value;
+      const res = await fetch('/api/chat/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model })
+      });
+      const data = await res.json();
+      const unloaded = (data.unloaded_models || []).join(', ');
+      appendMsg(unloaded ? `Cleared local memory and unloaded **${unloaded}** from VRAM.` : 'Local chat memory cleared.', 'bot');
+      await refreshState();
+    });
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chatInput.value = btn.dataset.q;
+        chatInput.focus();
+      });
+    });
+
+    document.getElementById('chat-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const msg = chatInput.value.trim();
+      if (!msg) return;
+      chatInput.value = '';
+      appendMsg(msg, 'user');
+
+      const model = document.getElementById('model-select').value;
+      const sendBtn = document.getElementById('send-btn');
+      sendBtn.disabled = true;
+
+      const botDiv = document.createElement('div');
+      botDiv.className = 'msg bot thinking';
+      const started = performance.now();
+      botDiv.innerHTML = `<span class="dots"><span>●</span><span>●</span><span>●</span></span><span>Routing &amp; waiting for first token on <b>${escapeHtml(model)}</b> (<span id="think-sec">0.0</span>s)...</span>`;
+      chatBox.appendChild(botDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const timer = setInterval(() => {
+        const secEl = document.getElementById('think-sec');
+        if (secEl) secEl.textContent = ((performance.now() - started) / 1000).toFixed(1);
+      }, 100);
+
+      let meta = null;
+      let rawText = '';
+
+      try {
+        const res = await fetch('/api/chat/stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg, model })
+        });
+        if (!res.ok || !res.body) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() || '';
+
+          for (const frame of frames) {
+            const dataLine = frame.split('\n').find(l => l.startsWith('data: '));
+            if (!dataLine) continue;
+            const evData = JSON.parse(dataLine.slice(6));
+
+            if (evData.type === 'meta') {
+              meta = evData;
+              const tools = meta.selected_tools.length ? meta.selected_tools.join(', ') : 'None (0/35)';
+              const hits = meta.memory_hits.map(h => `<li>#${h.id} (${h.score}): ${escapeHtml(h.content)}</li>`).join('');
+              document.getElementById('telemetry-box').innerHTML = `
+                <div><span class="pill">Intent: ${meta.intent}</span> <span class="pill">Conf: ${meta.confidence}</span> <span class="pill ok">ROUTED &lt;1ms</span></div>
+                <div style="margin-top:6px;">Tools Mounted: <b>${tools}</b></div>
+                <div style="margin-top:6px;">${escapeHtml(meta.reason)}</div>
+                ${hits ? `<ul style="margin:6px 0 0 16px; padding:0;">${hits}</ul>` : ''}
+              `;
+              const statusEl = botDiv.querySelector('span:last-child');
+              if (statusEl && !meta.abstained) {
+                statusEl.innerHTML = `Classified <b>${meta.intent}</b> (conf=${meta.confidence}) | Tools: <b>${tools}</b> — waiting on <b>${escapeHtml(model)}</b> (<span id="think-sec">0.0</span>s)...`;
+              }
+            } else if (evData.type === 'token') {
+              clearInterval(timer);
+              botDiv.className = 'msg bot';
+              rawText += evData.delta;
+              botDiv.innerHTML = renderMarkdown(rawText);
+              chatBox.scrollTop = chatBox.scrollHeight;
+            } else if (evData.type === 'done') {
+              clearInterval(timer);
+              botDiv.className = 'msg bot';
+              const timingHtml = `<div class="timing-bar">Time: <b>${(evData.latency_ms / 1000).toFixed(2)}s</b> | TTFT: <b>${evData.ttft_ms} ms</b> | Speed: <b>${evData.tokens_per_sec} tok/s</b> (<b>${evData.ms_per_token} ms/tok</b>) | Prompt: <b>${evData.prompt_tokens} tok</b></div>`;
+              botDiv.innerHTML = renderMarkdown(rawText) + timingHtml;
+              chatBox.scrollTop = chatBox.scrollHeight;
+
+              if (meta) {
+                const tools = meta.selected_tools.length ? meta.selected_tools.join(', ') : 'None (0/35)';
+                const hits = meta.memory_hits.map(h => `<li>#${h.id} (${h.score}): ${escapeHtml(h.content)}</li>`).join('');
+                document.getElementById('telemetry-box').innerHTML = `
+                  <div><span class="pill">Intent: ${meta.intent}</span> <span class="pill">Conf: ${meta.confidence}</span> <span class="pill">${meta.abstained ? 'ABSTAINED' : 'EXECUTED'}</span></div>
+                  <div style="margin-top:6px;">Tools Mounted: <b>${tools}</b></div>
+                  <div>Total: <b>${(evData.latency_ms / 1000).toFixed(2)}s</b> | Per Token: <b>${evData.ms_per_token} ms/tok</b> (${evData.tokens_per_sec} tok/s)</div>
+                  <div>Prompt Tokens: <b>${evData.prompt_tokens}</b> | Generated: <b>${evData.eval_count} tok</b></div>
+                  <div style="margin-top:6px;">${escapeHtml(meta.reason)}</div>
+                  ${hits ? `<ul style="margin:6px 0 0 16px; padding:0;">${hits}</ul>` : ''}
+                `;
+              }
+            } else if (evData.type === 'error') {
+              clearInterval(timer);
+              botDiv.className = 'msg bot';
+              botDiv.innerHTML = renderMarkdown(`Error: ${evData.error}`);
+            }
+          }
+        }
+        await refreshState();
+      } catch (err) {
+        clearInterval(timer);
+        botDiv.className = 'msg bot';
+        botDiv.textContent = `Stream error: ${err}`;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+
+    refreshState();
+  </script>
+</body>
+</html>

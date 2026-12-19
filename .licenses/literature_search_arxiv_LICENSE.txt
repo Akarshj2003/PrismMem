@@ -1,0 +1,3 @@
+arXiv API License & Terms Notice
+Checked/Recorded: 2026-12-18T15:56:00+05:30
+Please check the arXiv API Terms of Use at https://info.arxiv.org/help/api/index.html and always verify the license of any retrieved papers for restrictions before redistribution or derivative use.

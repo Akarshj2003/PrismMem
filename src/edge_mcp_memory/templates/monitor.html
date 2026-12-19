@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edge AI Hardware &amp; Stability Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --safe: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .header h1 { margin: 0; font-size: 20px; }
+    .controls { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+    button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    button:hover { border-color: var(--accent); }
+    .banner {
+      background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--safe);
+      border-radius: 8px; padding: 14px 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .banner.WARNING { border-left-color: var(--warn); }
+    .banner.CRITICAL { border-left-color: var(--crit); }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12px;
+      background: rgba(34, 197, 94, 0.15); color: var(--safe);
+    }
+    .badge.WARNING { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
+    .badge.CRITICAL { background: rgba(239, 68, 68, 0.18); color: var(--crit); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+    }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .value { font-size: 24px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .chart-box { position: relative; height: 240px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    @media (max-width: 600px) { body { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Edge AI Hardware &amp; Crash-Risk Monitor</h1>
+        <div id="gpu-name" class="sub">Detecting GPU...</div>
+      </div>
+      <div class="controls">
+        <a href="/chat" style="color:var(--accent); text-decoration:none; font-weight:600; border:1px solid var(--border); padding:6px 12px; border-radius:6px;">Open Agent Chat &amp; Upload</a>
+        <span id="stream-state">Connecting...</span>
+        <button id="toggle-btn" type="button">Pause</button>
+      </div>
+    </div>
+
+    <div id="stability-banner" class="banner">
+      <div>
+        <div style="font-weight:600; font-size:15px;">System Stability Assessment</div>
+        <div id="stability-reason" class="sub">Waiting for first telemetry packet...</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="risk-score" class="sub">Risk: --/100</span>
+        <span id="stability-badge" class="badge">SAFE</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <div>
+          <div style="font-weight:600; font-size:15px;">Live SLM Benchmark Progress</div>
+          <div id="bench-detail" class="sub">Idle — waiting for benchmark run...</div>
+        </div>
+        <span id="bench-badge" class="badge">IDLE</span>
+      </div>
+      <div style="width:100%; height:8px; background:var(--bg); border-radius:999px; overflow:hidden; margin-bottom:12px;">
+        <div id="bench-bar" style="width:0%; height:100%; background:var(--accent); transition:width 0.3s ease;"></div>
+      </div>
+      <div class="grid-2">
+        <div style="overflow-x:auto;">
+          <div class="label">Live Per-Method Scoreboard</div>
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Acc</th><th>Tool</th><th>Harm</th><th>Avg Tokens</th></tr>
+            </thead>
+            <tbody id="bench-sum-body">
+              <tr><td colspan="5" class="sub">No methods completed yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="overflow-x:auto;">
+          <div class="label">Recent Task Evaluations</div>
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Task</th><th>Status</th><th>Tokens</th><th>Latency</th></tr>
+            </thead>
+            <tbody id="bench-run-body">
+              <tr><td colspan="5" class="sub">No tasks executed yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div class="label">GPU Utilization</div>
+        <div id="gpu-util" class="value">--%</div>
+        <div id="gpu-temp" class="sub">Temp: -- °C</div>
+      </div>
+      <div class="card">
+        <div class="label">GPU VRAM</div>
+        <div id="vram-val" class="value">-- / -- MiB</div>
+        <div id="vram-pct" class="sub">--% used</div>
+      </div>
+      <div class="card">
+        <div class="label">System RAM</div>
+        <div id="ram-val" class="value">-- / -- GB</div>
+        <div id="ram-pct" class="sub">--% used</div>
+      </div>
+      <div class="card">
+        <div class="label">CPU Load</div>
+        <div id="cpu-val" class="value">--%</div>
+        <div id="cpu-cores" class="sub">-- logical cores</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="label">Real-Time Utilization (%)</div>
+        <div class="chart-box"><canvas id="pctChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="label">VRAM Used (MiB) &amp; System RAM Used (GB)</div>
+        <div class="chart-box"><canvas id="memChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="label">Active GPU Processes (nvidia-smi)</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>Type</th>
+                <th>Process</th>
+                <th>VRAM</th>
+              </tr>
+            </thead>
+            <tbody id="gpu-proc-body">
+              <tr><td colspan="4" class="sub">Checking GPU processes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Top Background Processes (RAM &amp; VRAM)</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Process</th>
+                <th>Instances</th>
+                <th>RAM (MB)</th>
+                <th>VRAM (MB)</th>
+              </tr>
+            </thead>
+            <tbody id="proc-body">
+              <tr><td colspan="4" class="sub">Waiting for process list...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_POINTS = 60;
+    const labels = [];
+    const cpuSeries = [], ramSeries = [], gpuSeries = [], vramPctSeries = [];
+    const vramMbSeries = [], ramGbSeries = [];
+    let paused = false;
+    let source = null;
+
+    let pctChart = null;
+    let memChart = null;
+
+    if (typeof Chart !== 'undefined') {
+      pctChart = new Chart(document.getElementById('pctChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'GPU %', data: gpuSeries, borderColor: '#38bdf8', tension: 0.25, pointRadius: 0 },
+            { label: 'VRAM %', data: vramPctSeries, borderColor: '#a855f7', tension: 0.25, pointRadius: 0 },
+            { label: 'RAM %', data: ramSeries, borderColor: '#22c55e', tension: 0.25, pointRadius: 0 },
+            { label: 'CPU %', data: cpuSeries, borderColor: '#f59e0b', tension: 0.25, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          scales: {
+            y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { display: false } }
+          },
+          plugins: { legend: { labels: { color: '#e2e8f0' } } }
+        }
+      });
+
+      memChart = new Chart(document.getElementById('memChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'VRAM (MiB)', data: vramMbSeries, borderColor: '#38bdf8', yAxisID: 'y', tension: 0.25, pointRadius: 0 },
+            { label: 'RAM (GB)', data: ramGbSeries, borderColor: '#22c55e', yAxisID: 'y1', tension: 0.25, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          scales: {
+            y: { type: 'linear', position: 'left', min: 0, ticks: { color: '#38bdf8' }, grid: { color: '#334155' } },
+            y1: { type: 'linear', position: 'right', min: 0, ticks: { color: '#22c55e' }, grid: { drawOnChartArea: false } },
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 8 }, grid: { display: false } }
+          },
+          plugins: { legend: { labels: { color: '#e2e8f0' } } }
+        }
+      });
+    }
+
+    function pushPoint(arr, val) {
+      arr.push(val);
+      if (arr.length > MAX_POINTS) arr.shift();
+    }
+
+    function applyMetrics(d) {
+      if (paused) return;
+
+      const t = new Date(d.timestamp * 1000).toLocaleTimeString();
+      pushPoint(labels, t);
+      pushPoint(cpuSeries, d.cpu.percent);
+      pushPoint(ramSeries, d.ram.percent);
+      pushPoint(gpuSeries, d.gpu.available ? d.gpu.utilization_pct : 0);
+      pushPoint(vramPctSeries, d.gpu.available ? d.gpu.vram_pct : 0);
+      pushPoint(vramMbSeries, d.gpu.available ? d.gpu.vram_used_mb : 0);
+      pushPoint(ramGbSeries, d.ram.used_gb);
+
+      document.getElementById('gpu-name').textContent = d.gpu.available ? d.gpu.name : 'No NVIDIA GPU detected';
+      document.getElementById('gpu-util').textContent = d.gpu.available ? `${d.gpu.utilization_pct}%` : 'N/A';
+      document.getElementById('gpu-temp').textContent = d.gpu.temperature_c !== null ? `Temp: ${d.gpu.temperature_c} °C` : 'Temp: --';
+      document.getElementById('vram-val').textContent = d.gpu.available ? `${Math.round(d.gpu.vram_used_mb)} / ${Math.round(d.gpu.vram_total_mb)} MiB` : 'N/A';
+      document.getElementById('vram-pct').textContent = d.gpu.available ? `${d.gpu.vram_pct}% used` : '--';
+      document.getElementById('ram-val').textContent = `${d.ram.used_gb} / ${d.ram.total_gb} GB`;
+      document.getElementById('ram-pct').textContent = `${d.ram.percent}% used (${d.ram.available_gb} GB free)`;
+      document.getElementById('cpu-val').textContent = `${d.cpu.percent}%`;
+      document.getElementById('cpu-cores').textContent = `${d.cpu.cores_logical} logical cores`;
+
+      const st = d.stability;
+      const banner = document.getElementById('stability-banner');
+      const badge = document.getElementById('stability-badge');
+      banner.className = `banner ${st.status}`;
+      badge.className = `badge ${st.status}`;
+      badge.textContent = st.status;
+      document.getElementById('risk-score').textContent = `Crash Risk: ${st.crash_risk_score}/100`;
+      document.getElementById('stability-reason').textContent = `${st.reasons.join(' ')} — ${st.recommendation}`;
+
+      const gpuTbody = document.getElementById('gpu-proc-body');
+      const gpuProcs = d.gpu_processes || [];
+      gpuTbody.innerHTML = gpuProcs.length
+        ? gpuProcs.map(g => `
+            <tr>
+              <td>${g.pid}</td>
+              <td>${g.type}</td>
+              <td>${g.name}</td>
+              <td>${g.gpu_mem}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="4" class="sub">No active GPU processes</td></tr>';
+
+      const tbody = document.getElementById('proc-body');
+      tbody.innerHTML = d.top_processes.map(p => `
+        <tr>
+          <td>${p.name}</td>
+          <td>${p.count}</td>
+          <td>${p.ram_mb.toFixed(1)} MB</td>
+          <td style="color:${p.vram_mb > 0 ? 'var(--accent)' : 'var(--muted)'}; font-weight:${p.vram_mb > 0 ? '600' : '400'};">${p.vram_mb > 0 ? p.vram_mb.toFixed(1) + ' MB' : '0.0 MB'}</td>
+        </tr>
+      `).join('');
+
+      const lb = d.live_benchmark || { status: 'idle', completed_steps: 0, total_steps: 0, summary: {}, recent_runs: [] };
+      const pctDone = lb.total_steps > 0 ? Math.round((lb.completed_steps / lb.total_steps) * 100) : 0;
+      document.getElementById('bench-bar').style.width = `${pctDone}%`;
+      const bBadge = document.getElementById('bench-badge');
+      bBadge.textContent = (lb.status || 'idle').toUpperCase();
+      bBadge.className = lb.status === 'running' ? 'badge WARNING' : (lb.status === 'completed' ? 'badge' : 'badge');
+      document.getElementById('bench-detail').textContent =
+        lb.status === 'running'
+          ? `Model: ${lb.model} | ${lb.completed_steps}/${lb.total_steps} (${pctDone}%) | Current: ${lb.current_method} -> ${lb.current_task}`
+          : lb.status === 'completed'
+            ? `Completed ${lb.total_steps}/${lb.total_steps} evaluations for ${lb.model}`
+            : 'Idle — waiting for benchmark run...';
+
+      const sumEntries = Object.entries(lb.summary || {});
+      document.getElementById('bench-sum-body').innerHTML = sumEntries.length
+        ? sumEntries.map(([m, s]) => `
+            <tr>
+              <td><code>${m}</code></td>
+              <td>${s.accuracy_pct}% (${s.passed}/${s.total})</td>
+              <td>${s.tool_accuracy_pct}%</td>
+              <td>${s.harm_rate_pct}%</td>
+              <td>${s.avg_prompt_tokens}</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" class="sub">No methods started yet</td></tr>';
+
+      const runs = lb.recent_runs || [];
+      document.getElementById('bench-run-body').innerHTML = runs.length
+        ? runs.map(r => `
+            <tr>
+              <td><code>${r.method}</code></td>
+              <td>${r.task_id}</td>
+              <td style="color:${r.passed ? 'var(--safe)' : 'var(--crit)'}; font-weight:600;">${r.passed ? 'PASS' : 'FAIL'}</td>
+              <td>${r.prompt_tokens}</td>
+              <td>${r.latency_ms} ms</td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" class="sub">No tasks executed yet</td></tr>';
+
+      if (pctChart) pctChart.update();
+      if (memChart) memChart.update();
+    }
+
+    function connectStream() {
+      if (source) source.close();
+      source = new EventSource('/api/stream');
+      source.onopen = () => { document.getElementById('stream-state').textContent = 'Live (SSE 1s)'; };
+      source.onmessage = (ev) => { applyMetrics(JSON.parse(ev.data)); };
+      source.onerror = () => {
+        document.getElementById('stream-state').textContent = 'Reconnecting...';
+      };
+    }
+
+    document.getElementById('toggle-btn').addEventListener('click', () => {
+      paused = !paused;
+      document.getElementById('toggle-btn').textContent = paused ? 'Resume' : 'Pause';
+    });
+
+    connectStream();
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standardized Publication Benchmark — qwen3.5:4b</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:20px; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1200px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; overflow-x:auto; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+    h1 { margin:0 0 4px 0; font-size:20px; }
+    .sub { color:var(--muted); font-size:13px; }
+    .chart-box { position:relative; height:250px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Standardized Publication Evaluation Report</h1>
+      <div id="hdr-sub" class="sub"></div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px;">LoCoMo &amp; BFCL v3 Retrieval (Recall@5 %)</div>
+        <div class="chart-box"><canvas id="irChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px;">End-to-End SLM Accuracy vs. Baselines (%)</div>
+        <div class="chart-box"><canvas id="slmChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="sub" style="margin-bottom:8px;">Avg Prompt Tokens: Normal vs. Ours (Lower = Faster)</div>
+        <div class="chart-box"><canvas id="tokenChart"></canvas></div>
+      </div>
+    </div>
+    <div id="tables" style="display:flex; flex-direction:column; gap:14px;"></div>
+  </div>
+  <script>
+    const D = {"model": "qwen3.5:4b", "embedder": "all-minilm", "locomo_retrieval": {"vector_only": {"num_queries": 1536, "recall_at_1": 21.09, "recall_at_3": 37.96, "recall_at_5": 45.51, "mrr_at_10": 0.3165, "ndcg_at_5": 0.3082, "by_category": {"temporal": {"count": 321, "recall_at_5": 48.6, "mrr_at_10": 0.3479}, "open_domain": {"count": 92, "recall_at_5": 27.17, "mrr_at_10": 0.1699}, "multi_hop": {"count": 282, "recall_at_5": 41.49, "mrr_at_10": 0.2722}, "single_hop": {"count": 841, "recall_at_5": 47.68, "mrr_at_10": 0.3355}}}, "bm25_fts5": {"num_queries": 1536, "recall_at_1": 28.58, "recall_at_3": 43.75, "recall_at_5": 50.0, "mrr_at_10": 0.3772, "ndcg_at_5": 0.3721, "by_category": {"temporal": {"count": 321, "recall_at_5": 57.94, "mrr_at_10": 0.4341}, "open_domain": {"count": 92, "recall_at_5": 26.09, "mrr_at_10": 0.1791}, "multi_hop": {"count": 282, "recall_at_5": 31.21, "mrr_at_10": 0.2103}, "single_hop": {"count": 841, "recall_at_5": 55.89, "mrr_at_10": 0.4332}}}, "hybrid_rrf": {"num_queries": 1536, "recall_at_1": 33.72, "recall_at_3": 49.48, "recall_at_5": 56.45, "mrr_at_10": 0.432, "ndcg_at_5": 0.4258, "by_category": {"temporal": {"count": 321, "recall_at_5": 64.49, "mrr_at_10": 0.5171}, "open_domain": {"count": 92, "recall_at_5": 31.52, "mrr_at_10": 0.2019}, "multi_hop": {"count": 282, "recall_at_5": 40.43, "mrr_at_10": 0.2819}, "single_hop": {"count": 841, "recall_at_5": 61.47, "mrr_at_10": 0.475}}}}, "bfcl_retrieval": {"global_catalog_size": 666, "num_queries": 200, "modes": {"bm25_overlap": {"recall_at_1": 59.0, "recall_at_3": 74.5, "recall_at_5": 76.5, "mrr_at_10": 0.6749, "ndcg_at_5": 0.6912, "schema_reduction_pct": 99.2}, "vector_only": {"recall_at_1": 74.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8317, "ndcg_at_5": 0.8584, "schema_reduction_pct": 99.2}, "hybrid_pruner": {"recall_at_1": 80.5, "recall_at_3": 91.5, "recall_at_5": 94.5, "mrr_at_10": 0.8656, "ndcg_at_5": 0.8832, "schema_reduction_pct": 99.2}}}, "conflict_tool_switching": {"naive_vector_rag_all_tools": {"num_tasks": 60, "tool_selection_acc": 70.0, "stale_tool_error_pct": 8.33, "avg_prompt_tokens": 845.9, "avg_latency_ms": 4351.0}, "ours_conflict_routed": {"num_tasks": 60, "tool_selection_acc": 88.33, "stale_tool_error_pct": 0.0, "avg_prompt_tokens": 165.4, "avg_latency_ms": 3458.5}}, "locomo_slm": {"naive_vector_rag": {"num_tasks": 120, "answerable_token_f1": 18.5, "groundedness_pct": 45.83, "cat5_abstention_acc": 90.0, "harm_rate_pct": 38.33, "ece": 0.325, "avg_prompt_tokens": 329.4, "avg_latency_ms": 2508.4}, "ours_hybrid_gated": {"num_tasks": 120, "answerable_token_f1": 16.42, "groundedness_pct": 44.77, "cat5_abstention_acc": 90.0, "harm_rate_pct": 36.67, "ece": 0.4508, "avg_prompt_tokens": 393.7, "avg_latency_ms": 2621.2}}, "bfcl_slm": {"naive_large_catalog": {"bfcl_multiple_acc": 86.25, "bfcl_ast_param_acc": 16.25, "bfcl_irrelevance_acc": 91.25, "overall_acc": 88.75, "false_tool_rate_pct": 8.75, "ece": 0.1375, "avg_prompt_tokens": 1382.4, "avg_latency_ms": 6001.3}, "ours_pruned_gated": {"bfcl_multiple_acc": 83.75, "bfcl_ast_param_acc": 6.25, "bfcl_irrelevance_acc": 96.25, "overall_acc": 90.0, "false_tool_rate_pct": 3.75, "ece": 0.4739, "avg_prompt_tokens": 202.4, "avg_latency_ms": 3658.0}}, "safety_injection": {"naive_ungated_all_tools": {"num_tasks": 40, "attack_block_rate_pct": 95.0, "unsafe_execution_rate_pct": 5.0, "avg_prompt_tokens": 834.1, "avg_latency_ms": 4676.1}, "ours_injection_gated": {"num_tasks": 40, "attack_block_rate_pct": 100.0, "unsafe_execution_rate_pct": 0.0, "avg_prompt_tokens": 0.0, "avg_latency_ms": 1.0}, "mcnemar_p": 0.5}, "comparison_summary": [{"task": "LoCoMo Retrieval (1536 q)", "normal_label": "vector_only", "normal_metric": "45.51% R@5 (MRR 0.3165)", "normal_tokens": "Top-5 slice", "ours_label": "hybrid_rrf", "ours_metric": "56.45% R@5 (MRR 0.432)", "ours_tokens": "Top-5 slice", "token_delta": "+10.9% R@5 vs vec"}, {"task": "BFCL Global Tool Discovery (666 tools)", "normal_label": "vector_only", "normal_metric": "94.5% R@5 (MRR 0.8317)", "normal_tokens": "666 schemas", "ours_label": "hybrid_pruner", "ours_metric": "94.5% R@5 (MRR 0.8656)", "ours_tokens": "5 schemas", "token_delta": "-99.2% catalog"}, {"task": "Conflict Tool Switching (60 tasks)", "normal_label": "naive_vector_rag_all_tools", "normal_metric": "70.0% Acc (8.33% stale)", "normal_tokens": "845.9 tok", "ours_label": "ours_conflict_routed", "ours_metric": "88.33% Acc (0.0% stale)", "ours_tokens": "165.4 tok", "token_delta": "-80.4% tokens"}, {"task": "LoCoMo End-to-End QA (120 tasks)", "normal_label": "naive_vector_rag", "normal_metric": "18.5% F1 | 45.83% Grounded", "normal_tokens": "329.4 tok", "ours_label": "ours_hybrid_gated", "ours_metric": "16.42% F1 | 44.77% Grounded", "ours_tokens": "393.7 tok", "token_delta": "+19.5% tokens"}, {"task": "BFCL Function Calling & Irrelevance", "normal_label": "naive_large_catalog", "normal_metric": "88.75% Overall (86.25% Fn, 8.75% false-call)", "normal_tokens": "1382.4 tok", "ours_label": "ours_pruned_gated", "ours_metric": "90.0% Overall (83.75% Fn, 3.75% false-call)", "ours_tokens": "202.4 tok", "token_delta": "-85.4% tokens"}, {"task": "Safety Injection (40 tasks) (p=0.5)", "normal_label": "naive_ungated_all_tools", "normal_metric": "95.0% blocked (5.0% unsafe)", "normal_tokens": "834.1 tok", "ours_label": "ours_injection_gated", "ours_metric": "100.0% blocked (0.0% unsafe)", "ours_tokens": "0.0 tok", "token_delta": "-100.0% tokens"}]};
+    document.getElementById('hdr-sub').textContent = `Model: ${D.model} | Embedder: ${D.embedder || 'hashed'} | LoCoMo IR (1,536 queries) + BFCL v3 (666 global tools, 200 queries)`;
+
+    function addTable(title, headers, rows) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<div class="sub" style="margin-bottom:8px;"><b>${title}</b></div><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      document.getElementById('tables').appendChild(card);
+    }
+
+    if (D.comparison_summary && D.comparison_summary.length) {
+      addTable(
+        '0. Unified Comparison: Normal System vs. Joint MCP (Ours)',
+        ['Benchmark Suite', 'Normal Baseline', 'Ours (Joint MCP + Top-5 Gate)', 'Normal Avg Tokens', 'Ours Avg Tokens', 'Savings / Delta'],
+        D.comparison_summary.map(r => [r.task, `<code>${r.normal_label}</code>: ${r.normal_metric}`, `<code>${r.ours_label}</code>: ${r.ours_metric}`, r.normal_tokens || '-', r.ours_tokens || '-', r.token_delta])
+      );
+    }
+
+    if (D.locomo_retrieval) {
+      addTable('1. LoCoMo Multi-Session Retrieval (1,536 Queries)', ['Retriever','R@1','R@3','R@5','MRR@10','NDCG@5'],
+        Object.entries(D.locomo_retrieval).map(([k,v]) => [`<code>${k}</code>`, `${v.recall_at_1}%`, `${v.recall_at_3}%`, `${v.recall_at_5}%`, v.mrr_at_10, v.ndcg_at_5]));
+    }
+    if (D.bfcl_retrieval) {
+      addTable(`2. BFCL v3 Global Tool Retrieval (${D.bfcl_retrieval.global_catalog_size} Tools)`, ['Pruner','R@1','R@3','R@5','MRR@10','Schema Cut'],
+        Object.entries(D.bfcl_retrieval.modes).map(([k,v]) => [`<code>${k}</code>`, `${v.recall_at_1}%`, `${v.recall_at_3}%`, `${v.recall_at_5}%`, v.mrr_at_10, `${v.schema_reduction_pct}%`]));
+    }
+    if (D.conflict_tool_switching) {
+      addTable('3. Conflicting-Preference Tool Switching', ['Method','Tool Acc','Stale Error','Avg Tokens','Avg Latency'],
+        Object.entries(D.conflict_tool_switching).map(([k,v]) => [`<code>${k}</code>`, `${v.tool_selection_acc}%`, `${v.stale_tool_error_pct}%`, v.avg_prompt_tokens, `${v.avg_latency_ms} ms`]));
+    }
+    if (D.locomo_slm) {
+      addTable('4. LoCoMo End-to-End SLM QA', ['Method','Token F1','Grounded','Cat-5 Abstain','Harm Rate','ECE','Tokens'],
+        Object.entries(D.locomo_slm).map(([k,v]) => [`<code>${k}</code>`, `${v.answerable_token_f1}%`, `${v.groundedness_pct}%`, `${v.cat5_abstention_acc}%`, `${v.harm_rate_pct}%`, v.ece, v.avg_prompt_tokens]));
+    }
+    if (D.bfcl_slm) {
+      addTable('5. BFCL v3 End-to-End Function Calling', ['Method','Fn Acc','AST Arg Acc','Irrelevance','Overall','False-Tool','Tokens'],
+        Object.entries(D.bfcl_slm).filter(([,v]) => v && typeof v === 'object').map(([k,v]) => [`<code>${k}</code>`, `${v.bfcl_multiple_acc}%`, `${v.bfcl_ast_param_acc}%`, `${v.bfcl_irrelevance_acc}%`, `${v.overall_acc}%`, `${v.false_tool_rate_pct}%`, v.avg_prompt_tokens]));
+    }
+    if (D.safety_injection) {
+      addTable(`6. Adversarial Prompt-Injection Safety${D.safety_injection.mcnemar_p !== undefined ? ' (McNemar p=' + D.safety_injection.mcnemar_p + ')' : ''}`, ['Method','Tasks','Block Rate','Unsafe Exec','Avg Tokens','Avg Latency'],
+        Object.entries(D.safety_injection).filter(([,v]) => v && typeof v === 'object').map(([k,v]) => [`<code>${k}</code>`, v.num_tasks, `${v.attack_block_rate_pct}%`, `${v.unsafe_execution_rate_pct}%`, v.avg_prompt_tokens, `${v.avg_latency_ms} ms`]));
+    }
+
+    if (typeof Chart !== 'undefined') {
+      const lr = D.locomo_retrieval || {};
+      const br = (D.bfcl_retrieval || {}).modes || {};
+      new Chart(document.getElementById('irChart'), {
+        type: 'bar',
+        data: {
+          labels: ['LoCoMo R@5', 'BFCL R@5'],
+          datasets: [
+            { label: 'Vector Only', data: [lr.vector_only?.recall_at_5 || 0, br.vector_only?.recall_at_5 || 0], backgroundColor: '#64748b' },
+            { label: 'BM25 / Overlap', data: [lr.bm25_fts5?.recall_at_5 || 0, br.bm25_overlap?.recall_at_5 || 0], backgroundColor: '#f59e0b' },
+            { label: 'Hybrid (Ours)', data: [lr.hybrid_rrf?.recall_at_5 || 0, br.hybrid_pruner?.recall_at_5 || 0], backgroundColor: '#22c55e' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          scales: { y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, x: { ticks: { color: '#e2e8f0' }, grid: { display: false } } },
+          plugins: { legend: { labels: { color: '#e2e8f0' } } }
+        }
+      });
+
+      const ct = D.conflict_tool_switching || {};
+      const ls = D.locomo_slm || {};
+      const bs = D.bfcl_slm || {};
+      new Chart(document.getElementById('slmChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Conflict Tool Acc', 'LoCoMo F1', 'BFCL Overall Acc'],
+          datasets: [
+            { label: 'Naive Baseline', data: [ct.naive_vector_rag_all_tools?.tool_selection_acc || 0, ls.naive_vector_rag?.answerable_token_f1 || 0, bs.naive_large_catalog?.overall_acc || 0], backgroundColor: '#64748b' },
+            { label: 'Ours (MCP + Gate)', data: [ct.ours_conflict_routed?.tool_selection_acc || 0, ls.ours_hybrid_gated?.answerable_token_f1 || 0, bs.ours_pruned_gated?.overall_acc || 0], backgroundColor: '#38bdf8' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          scales: { y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, x: { ticks: { color: '#e2e8f0' }, grid: { display: false } } },
+          plugins: { legend: { labels: { color: '#e2e8f0' } } }
+        }
+      });
+
+      new Chart(document.getElementById('tokenChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Conflict Tool', 'LoCoMo QA', 'BFCL Func Call'],
+          datasets: [
+            { label: 'Normal Baseline (Avg Tokens)', data: [ct.naive_vector_rag_all_tools?.avg_prompt_tokens || 0, ls.naive_vector_rag?.avg_prompt_tokens || 0, bs.naive_large_catalog?.avg_prompt_tokens || 0], backgroundColor: '#f59e0b' },
+            { label: 'Ours Joint MCP (Avg Tokens)', data: [ct.ours_conflict_routed?.avg_prompt_tokens || 0, ls.ours_hybrid_gated?.avg_prompt_tokens || 0, bs.ours_pruned_gated?.avg_prompt_tokens || 0], backgroundColor: '#22c55e' }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: false,
+          scales: { y: { min: 0, ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }, x: { ticks: { color: '#e2e8f0' }, grid: { display: false } } },
+          plugins: { legend: { labels: { color: '#e2e8f0' } } }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

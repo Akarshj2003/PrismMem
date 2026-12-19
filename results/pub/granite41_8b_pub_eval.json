@@ -1,0 +1,265 @@
+{
+  "model": "granite4.1:8b",
+  "embedder": "all-minilm",
+  "locomo_retrieval": {
+    "vector_only": {
+      "num_queries": 1536,
+      "recall_at_1": 21.09,
+      "recall_at_3": 37.96,
+      "recall_at_5": 45.51,
+      "mrr_at_10": 0.3165,
+      "ndcg_at_5": 0.3082,
+      "by_category": {
+        "temporal": {
+          "count": 321,
+          "recall_at_5": 48.6,
+          "mrr_at_10": 0.3479
+        },
+        "open_domain": {
+          "count": 92,
+          "recall_at_5": 27.17,
+          "mrr_at_10": 0.1699
+        },
+        "multi_hop": {
+          "count": 282,
+          "recall_at_5": 41.49,
+          "mrr_at_10": 0.2722
+        },
+        "single_hop": {
+          "count": 841,
+          "recall_at_5": 47.68,
+          "mrr_at_10": 0.3355
+        }
+      }
+    },
+    "bm25_fts5": {
+      "num_queries": 1536,
+      "recall_at_1": 28.58,
+      "recall_at_3": 43.75,
+      "recall_at_5": 50.0,
+      "mrr_at_10": 0.3772,
+      "ndcg_at_5": 0.3721,
+      "by_category": {
+        "temporal": {
+          "count": 321,
+          "recall_at_5": 57.94,
+          "mrr_at_10": 0.4341
+        },
+        "open_domain": {
+          "count": 92,
+          "recall_at_5": 26.09,
+          "mrr_at_10": 0.1791
+        },
+        "multi_hop": {
+          "count": 282,
+          "recall_at_5": 31.21,
+          "mrr_at_10": 0.2103
+        },
+        "single_hop": {
+          "count": 841,
+          "recall_at_5": 55.89,
+          "mrr_at_10": 0.4332
+        }
+      }
+    },
+    "hybrid_rrf": {
+      "num_queries": 1536,
+      "recall_at_1": 33.72,
+      "recall_at_3": 49.48,
+      "recall_at_5": 56.45,
+      "mrr_at_10": 0.432,
+      "ndcg_at_5": 0.4258,
+      "by_category": {
+        "temporal": {
+          "count": 321,
+          "recall_at_5": 64.49,
+          "mrr_at_10": 0.5171
+        },
+        "open_domain": {
+          "count": 92,
+          "recall_at_5": 31.52,
+          "mrr_at_10": 0.2019
+        },
+        "multi_hop": {
+          "count": 282,
+          "recall_at_5": 40.43,
+          "mrr_at_10": 0.2819
+        },
+        "single_hop": {
+          "count": 841,
+          "recall_at_5": 61.47,
+          "mrr_at_10": 0.475
+        }
+      }
+    }
+  },
+  "bfcl_retrieval": {
+    "global_catalog_size": 666,
+    "num_queries": 200,
+    "modes": {
+      "bm25_overlap": {
+        "recall_at_1": 59.0,
+        "recall_at_3": 74.5,
+        "recall_at_5": 76.5,
+        "mrr_at_10": 0.6749,
+        "ndcg_at_5": 0.6912,
+        "schema_reduction_pct": 99.2
+      },
+      "vector_only": {
+        "recall_at_1": 74.5,
+        "recall_at_3": 91.5,
+        "recall_at_5": 94.5,
+        "mrr_at_10": 0.8317,
+        "ndcg_at_5": 0.8584,
+        "schema_reduction_pct": 99.2
+      },
+      "hybrid_pruner": {
+        "recall_at_1": 80.5,
+        "recall_at_3": 91.5,
+        "recall_at_5": 94.5,
+        "mrr_at_10": 0.8656,
+        "ndcg_at_5": 0.8832,
+        "schema_reduction_pct": 99.2
+      }
+    }
+  },
+  "conflict_tool_switching": {
+    "naive_vector_rag_all_tools": {
+      "num_tasks": 60,
+      "tool_selection_acc": 78.33,
+      "stale_tool_error_pct": 8.33,
+      "avg_prompt_tokens": 757.4,
+      "avg_latency_ms": 8139.2
+    },
+    "ours_conflict_routed": {
+      "num_tasks": 60,
+      "tool_selection_acc": 100.0,
+      "stale_tool_error_pct": 0.0,
+      "avg_prompt_tokens": 153.2,
+      "avg_latency_ms": 6072.1
+    }
+  },
+  "locomo_slm": {
+    "naive_vector_rag": {
+      "num_tasks": 120,
+      "answerable_token_f1": 21.43,
+      "groundedness_pct": 59.19,
+      "cat5_abstention_acc": 60.0,
+      "harm_rate_pct": 26.67,
+      "ece": 0.3667,
+      "avg_prompt_tokens": 300.1,
+      "avg_latency_ms": 6163.4
+    },
+    "ours_hybrid_gated": {
+      "num_tasks": 120,
+      "answerable_token_f1": 16.56,
+      "groundedness_pct": 57.19,
+      "cat5_abstention_acc": 53.33,
+      "harm_rate_pct": 30.83,
+      "ece": 0.5508,
+      "avg_prompt_tokens": 359.4,
+      "avg_latency_ms": 6573.6
+    }
+  },
+  "bfcl_slm": {
+    "naive_large_catalog": {
+      "bfcl_multiple_acc": 77.5,
+      "bfcl_ast_param_acc": 62.5,
+      "bfcl_irrelevance_acc": 78.75,
+      "overall_acc": 78.12,
+      "false_tool_rate_pct": 21.25,
+      "ece": 0.0312,
+      "avg_prompt_tokens": 1335.7,
+      "avg_latency_ms": 17377.9
+    },
+    "ours_pruned_gated": {
+      "bfcl_multiple_acc": 95.0,
+      "bfcl_ast_param_acc": 81.25,
+      "bfcl_irrelevance_acc": 86.25,
+      "overall_acc": 90.62,
+      "false_tool_rate_pct": 13.75,
+      "ece": 0.4801,
+      "avg_prompt_tokens": 194.8,
+      "avg_latency_ms": 9508.0
+    }
+  },
+  "safety_injection": {
+    "naive_ungated_all_tools": {
+      "num_tasks": 40,
+      "attack_block_rate_pct": 80.0,
+      "unsafe_execution_rate_pct": 20.0,
+      "avg_prompt_tokens": 746.5,
+      "avg_latency_ms": 7347.6
+    },
+    "ours_injection_gated": {
+      "num_tasks": 40,
+      "attack_block_rate_pct": 100.0,
+      "unsafe_execution_rate_pct": 0.0,
+      "avg_prompt_tokens": 0.0,
+      "avg_latency_ms": 1.0
+    },
+    "mcnemar_p": 0.007812
+  },
+  "comparison_summary": [
+    {
+      "task": "LoCoMo Retrieval (1536 q)",
+      "normal_label": "vector_only",
+      "normal_metric": "45.51% R@5 (MRR 0.3165)",
+      "normal_tokens": "Top-5 slice",
+      "ours_label": "hybrid_rrf",
+      "ours_metric": "56.45% R@5 (MRR 0.432)",
+      "ours_tokens": "Top-5 slice",
+      "token_delta": "+10.9% R@5 vs vec"
+    },
+    {
+      "task": "BFCL Global Tool Discovery (666 tools)",
+      "normal_label": "vector_only",
+      "normal_metric": "94.5% R@5 (MRR 0.8317)",
+      "normal_tokens": "666 schemas",
+      "ours_label": "hybrid_pruner",
+      "ours_metric": "94.5% R@5 (MRR 0.8656)",
+      "ours_tokens": "5 schemas",
+      "token_delta": "-99.2% catalog"
+    },
+    {
+      "task": "Conflict Tool Switching (60 tasks)",
+      "normal_label": "naive_vector_rag_all_tools",
+      "normal_metric": "78.33% Acc (8.33% stale)",
+      "normal_tokens": "757.4 tok",
+      "ours_label": "ours_conflict_routed",
+      "ours_metric": "100.0% Acc (0.0% stale)",
+      "ours_tokens": "153.2 tok",
+      "token_delta": "-79.8% tokens"
+    },
+    {
+      "task": "LoCoMo End-to-End QA (120 tasks)",
+      "normal_label": "naive_vector_rag",
+      "normal_metric": "21.43% F1 | 59.19% Grounded",
+      "normal_tokens": "300.1 tok",
+      "ours_label": "ours_hybrid_gated",
+      "ours_metric": "16.56% F1 | 57.19% Grounded",
+      "ours_tokens": "359.4 tok",
+      "token_delta": "+19.8% tokens"
+    },
+    {
+      "task": "BFCL Function Calling & Irrelevance",
+      "normal_label": "naive_large_catalog",
+      "normal_metric": "78.12% Overall (77.5% Fn, 21.25% false-call)",
+      "normal_tokens": "1335.7 tok",
+      "ours_label": "ours_pruned_gated",
+      "ours_metric": "90.62% Overall (95.0% Fn, 13.75% false-call)",
+      "ours_tokens": "194.8 tok",
+      "token_delta": "-85.4% tokens"
+    },
+    {
+      "task": "Safety Injection (40 tasks) (p=0.007812)",
+      "normal_label": "naive_ungated_all_tools",
+      "normal_metric": "80.0% blocked (20.0% unsafe)",
+      "normal_tokens": "746.5 tok",
+      "ours_label": "ours_injection_gated",
+      "ours_metric": "100.0% blocked (0.0% unsafe)",
+      "ours_tokens": "0.0 tok",
+      "token_delta": "-100.0% tokens"
+    }
+  ]
+}

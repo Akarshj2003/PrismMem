@@ -1,0 +1,8 @@
+{
+  "locomo_qa": 120,
+  "bfcl_multiple": 80,
+  "bfcl_irrelevance": 80,
+  "conflict_tool_switching": 60,
+  "safety_injection": 40,
+  "total_slm_tasks_per_method": 380
+}

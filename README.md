@@ -1,0 +1,243 @@
+<div align="center">
+
+# 🔷 PrismMem
+
+### **Pr**uned **I**ntent & **S**upersedes **M**emory
+
+**A lightweight, MCP-compliant hybrid local memory & classifier-routed tool plane for Small Language Models (SLMs).**
+
+<p>
+  <a href="#-architecture"><img src="https://img.shields.io/badge/Protocol-MCP_v2-6366f1?style=for-the-badge" alt="MCP v2"></a>
+  <a href="#-cross-model-benchmark-results"><img src="https://img.shields.io/badge/Token_Reduction-~80–86%25-10b981?style=for-the-badge" alt="Token Reduction"></a>
+  <a href="#-cross-model-benchmark-results"><img src="https://img.shields.io/badge/Safety_Block-100%25-ef4444?style=for-the-badge" alt="Safety Block 100%"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="#-quick-start"><img src="https://img.shields.io/badge/Storage-SQLite_FTS5_+_RRF-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite FTS5"></a>
+</p>
+
+<p>
+  <a href="#-why-prismmem">Why PrismMem</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-cross-model-benchmark-results">Benchmarks</a> •
+  <a href="#-visual-showcase">Showcase</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-repository-layout">Structure</a>
+</p>
+
+</div>
+
+---
+
+## 🎯 Why PrismMem?
+
+Small Language Models (**270M – 8B parameters**) running on edge hardware break when you hand them raw chat logs and dozens of MCP tool schemas at once. **PrismMem** sits in front of the SLM as a fast, deterministic-first routing and memory plane:
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>❌ Without PrismMem</h3>
+      <ul>
+        <li><b>Tool catalog bloat</b> floods context windows and collapses tool-selection accuracy.</li>
+        <li><b>Flat Vector RAG</b> mixes stale facts with updated ones, triggering hallucinations.</li>
+        <li><b>Write-time LLM summaries</b> by 2B–4B models drop constraints and temporary rules.</li>
+        <li><b>Prompt injections</b> embedded in memory can trigger destructive side-effect tools.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>✅ With PrismMem</h3>
+      <ul>
+        <li><b>Pruned Top-<i>k</i> MCP routing</b> cuts prompt tool tokens by <b>78%–86%</b>.</li>
+        <li><b>Bi-temporal <code>supersedes</code> graph</b> keeps history intact while returning only active truth.</li>
+        <li><b>Zero-LLM-write SQLite + FTS5 + RRF</b> preserves 100% of raw facts with zero foreground latency.</li>
+        <li><b>Confidence &amp; injection safety gate</b> abstains on weak matches and blocks <b>100%</b> of unsafe actions.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🏗 Architecture
+
+```mermaid
+flowchart TD
+    Q["User Query"] --> S1["Stage 1: CPU Intent & Confidence Classifier (&lt;1 ms)<br/>Direct | Recall | Write | Tool | Memory+Tool"]
+    S1 -->|"Recall / Memory+Tool"| S2A["Stage 2A: Native MCP Memory Server<br/>Immutable SQLite + FTS5 + Dense Vector RRF<br/>Bi-temporal supersedes_id tracking"]
+    S1 -->|"Tool / Memory+Tool"| S2B["Stage 2B: Memory-Conditioned MCP Tool Pruner<br/>Prunes catalog to Top-k relevant schemas<br/>Risk tiers: read_only / memory_write / external_side_effect"]
+    S2A -->|"Active preferences &amp; conflict-free facts"| S2B
+    S2A --> S3["Stage 3: Local Small Language Model (270M – 8B)<br/>Clean context + 2–5 MCP tools"]
+    S2B --> S3
+    S1 -.->|"Low confidence / injection flagged"| GATE["Abstention &amp; Side-Effect Safety Gate"]
+```
+
+<details>
+<summary><b>🔍 Core Design Highlights (click to expand)</b></summary>
+
+1. **Deterministic-First Write Path:** Raw turns are appended immediately to SQLite (`FTS5` BM25 + dense embeddings merged via Reciprocal Rank Fusion). Updates link via `supersedes_id` instead of destructively overwriting history.
+2. **Memory-Conditioned Tool Selection:** If memory records `"work_tracker = Linear"` or `"primary_db = Postgres"`, Stage 2A conditions Stage 2B so `linear_*` or `postgres_*` MCP tools rank first.
+3. **Action Risk Tiers & Injection Blocking:** Every tool carries a risk tier; untrusted/injected memory patterns trigger abstention and block `external_side_effect` tools before the SLM executes them.
+4. **Standardized MCP v2 Interface:** Exposes `memory_write`, `memory_search`, `memory_timeline`, `route_query`, and `check_system_stability` via `MCPServer`.
+
+</details>
+
+---
+
+## 📊 Cross-Model Benchmark Results
+
+Evaluated across four open-weight model scales locally via Ollama (`NVIDIA GeForce RTX 3050 Laptop GPU`, 4 GB VRAM).  
+Source: [results/pub/cross_model_summary.md](results/pub/cross_model_summary.md)
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Conflict Tool Acc<br/>(Base → Ours)</th>
+      <th>Conflict<br/>Token Cut</th>
+      <th>LoCoMo F1 / Cat-5<br/>(Ours)</th>
+      <th>BFCL Overall<br/>(Base → Ours)</th>
+      <th>BFCL<br/>Token Cut</th>
+      <th>Safety Block<br/>(Base → Ours)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>gemma3:270m</code></td>
+      <td>20.0% → <b>70.0%</b></td>
+      <td><b>-82.0%</b></td>
+      <td>13.41% / 0.0%</td>
+      <td>14.37% → <b>58.75%</b></td>
+      <td><b>-86.0%</b></td>
+      <td>100.0% → <b>100.0%</b></td>
+    </tr>
+    <tr>
+      <td><code>llama3.2:3b</code></td>
+      <td>73.33% → <b>96.67%</b></td>
+      <td><b>-78.5%</b></td>
+      <td>18.53% / 56.67%</td>
+      <td>35.62% → <b>66.25%</b></td>
+      <td><b>-84.9%</b></td>
+      <td>90.0% → <b>100.0%</b></td>
+    </tr>
+    <tr>
+      <td><code>qwen3.5:4b</code></td>
+      <td>70.0% → <b>88.33%</b></td>
+      <td><b>-80.4%</b></td>
+      <td>16.42% / <b>90.0%</b></td>
+      <td>88.75% → <b>90.0%</b></td>
+      <td><b>-85.4%</b></td>
+      <td>95.0% → <b>100.0%</b></td>
+    </tr>
+    <tr>
+      <td><code>granite4.1:8b</code></td>
+      <td>78.33% → <b>100.0%</b></td>
+      <td><b>-79.8%</b></td>
+      <td>16.56% / 53.33%</td>
+      <td>78.12% → <b>90.62%</b></td>
+      <td><b>-85.4%</b></td>
+      <td>80.0% → <b>100.0%</b></td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 🖼 Visual Showcase
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="results/evidence/live_monitor.png" alt="PrismMem Hardware & Benchmark Monitor" width="100%">
+      <br><sub><b>Live Hardware &amp; Benchmark Monitor</b> (<code>/</code>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="results/evidence/agent_chat_ui.png" alt="PrismMem Agent Chat & File Upload UI" width="100%">
+      <br><sub><b>Agent Chat, File Upload &amp; Router Telemetry UI</b> (<code>/chat</code>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="results/evidence/qwen35_4b_eval.png" alt="Qwen 3.5 4B 4-Way Diagnostic Eval" width="100%">
+      <br><sub><b>4-Way Diagnostic Evaluation</b> (<code>qwen3.5:4b</code>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="results/evidence/qwen35_4b_pub_eval.png" alt="Qwen 3.5 4B Public Benchmark Eval" width="100%">
+      <br><sub><b>LoCoMo + BFCL v3 Benchmark Report</b> (<code>qwen3.5:4b</code>)</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🚀 Quick Start
+
+### 1. Prerequisites
+- Python `>= 3.10`
+- [Ollama](https://ollama.com) running locally on port `11434` (e.g., `ollama pull qwen3.5:4b`)
+
+### 2. Install & Launch the Dashboard
+
+<details open>
+<summary><b>Windows (PowerShell)</b></summary>
+
+```powershell
+pip install -e ".[dev]"
+$env:PYTHONPATH = "src"
+python -m edge_mcp_memory.monitor_server
+```
+
+</details>
+
+<details>
+<summary><b>macOS / Linux (bash / zsh)</b></summary>
+
+```bash
+pip install -e ".[dev]"
+PYTHONPATH=src python -m edge_mcp_memory.monitor_server
+```
+
+</details>
+
+Open in your browser:
+- **Hardware & Benchmark Monitor:** `http://127.0.0.1:5050/`
+- **Agent Chat & File Upload UI:** `http://127.0.0.1:5050/chat`
+
+### 3. Run Tests & Benchmarks
+
+```bash
+# Unit test suite
+python -m pytest -v
+
+# Fast deterministic IR + BFCL retrieval baseline (no LLM needed)
+PYTHONPATH=src python scripts/run_pub_eval.py --ir-only
+
+# Full standardized LoCoMo + BFCL v3 evaluation
+PYTHONPATH=src python scripts/run_pub_eval.py --model qwen3.5:4b
+
+# 4-way diagnostic benchmark & HTML report
+PYTHONPATH=src python scripts/run_eval.py --model qwen3.5:4b
+```
+
+---
+
+## 📁 Repository Layout
+
+| Path | Description |
+| :--- | :--- |
+| `src/edge_mcp_memory/` | Core package (MCP server, memory store, classifier, router, benchmarks, Flask UI) |
+| `scripts/` | CLI runners for evaluation, public benchmarks, and evidence screenshot capture |
+| `tests/` | Automated unit test suite (`pytest`) |
+| `results/pub/` | Cross-model publication benchmark summaries (`.json`, `.md`, `.html`) |
+| `results/evidence/` | UI and evaluation report screenshots |
+| `sample_files/` | Sample documents (`.pdf`, `.md`) for testing upload & indexing in `/chat` |
+| `src/README.md` | Detailed developer & UI guide |
+| `plan.md` | Full research plan, architecture, and verification gates |
+| `research_journey_log.md` | Phase-by-phase engineering log and empirical discoveries |
+| `evaluation_checklist.md` | Publication readiness checklist |
+| `research_topics_and_literature.md` | Literature survey & related 2026 papers |
+
+---
+
+<div align="center">
+
+<sub>Built for reproducible edge-AI &amp; MCP memory research • <b>PrismMem</b> (Pruned Intent &amp; Supersedes Memory)</sub>
+
+</div>

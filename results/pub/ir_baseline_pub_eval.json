@@ -1,0 +1,144 @@
+{
+  "model": "qwen3.5:4b",
+  "embedder": "all-minilm",
+  "locomo_retrieval": {
+    "vector_only": {
+      "num_queries": 1536,
+      "recall_at_1": 21.09,
+      "recall_at_3": 37.96,
+      "recall_at_5": 45.51,
+      "mrr_at_10": 0.3165,
+      "ndcg_at_5": 0.3082,
+      "by_category": {
+        "temporal": {
+          "count": 321,
+          "recall_at_5": 48.6,
+          "mrr_at_10": 0.3479
+        },
+        "open_domain": {
+          "count": 92,
+          "recall_at_5": 27.17,
+          "mrr_at_10": 0.1699
+        },
+        "multi_hop": {
+          "count": 282,
+          "recall_at_5": 41.49,
+          "mrr_at_10": 0.2722
+        },
+        "single_hop": {
+          "count": 841,
+          "recall_at_5": 47.68,
+          "mrr_at_10": 0.3355
+        }
+      }
+    },
+    "bm25_fts5": {
+      "num_queries": 1536,
+      "recall_at_1": 28.58,
+      "recall_at_3": 43.75,
+      "recall_at_5": 50.0,
+      "mrr_at_10": 0.3772,
+      "ndcg_at_5": 0.3721,
+      "by_category": {
+        "temporal": {
+          "count": 321,
+          "recall_at_5": 57.94,
+          "mrr_at_10": 0.4341
+        },
+        "open_domain": {
+          "count": 92,
+          "recall_at_5": 26.09,
+          "mrr_at_10": 0.1791
+        },
+        "multi_hop": {
+          "count": 282,
+          "recall_at_5": 31.21,
+          "mrr_at_10": 0.2103
+        },
+        "single_hop": {
+          "count": 841,
+          "recall_at_5": 55.89,
+          "mrr_at_10": 0.4332
+        }
+      }
+    },
+    "hybrid_rrf": {
+      "num_queries": 1536,
+      "recall_at_1": 33.72,
+      "recall_at_3": 49.48,
+      "recall_at_5": 56.45,
+      "mrr_at_10": 0.432,
+      "ndcg_at_5": 0.4258,
+      "by_category": {
+        "temporal": {
+          "count": 321,
+          "recall_at_5": 64.49,
+          "mrr_at_10": 0.5171
+        },
+        "open_domain": {
+          "count": 92,
+          "recall_at_5": 31.52,
+          "mrr_at_10": 0.2019
+        },
+        "multi_hop": {
+          "count": 282,
+          "recall_at_5": 40.43,
+          "mrr_at_10": 0.2819
+        },
+        "single_hop": {
+          "count": 841,
+          "recall_at_5": 61.47,
+          "mrr_at_10": 0.475
+        }
+      }
+    }
+  },
+  "bfcl_retrieval": {
+    "global_catalog_size": 666,
+    "num_queries": 200,
+    "modes": {
+      "bm25_overlap": {
+        "recall_at_1": 59.0,
+        "recall_at_3": 74.5,
+        "recall_at_5": 76.5,
+        "mrr_at_10": 0.6749,
+        "ndcg_at_5": 0.6912,
+        "schema_reduction_pct": 99.2
+      },
+      "vector_only": {
+        "recall_at_1": 74.5,
+        "recall_at_3": 91.5,
+        "recall_at_5": 94.5,
+        "mrr_at_10": 0.8317,
+        "ndcg_at_5": 0.8584,
+        "schema_reduction_pct": 99.2
+      },
+      "hybrid_pruner": {
+        "recall_at_1": 80.5,
+        "recall_at_3": 91.5,
+        "recall_at_5": 94.5,
+        "mrr_at_10": 0.8656,
+        "ndcg_at_5": 0.8832,
+        "schema_reduction_pct": 99.2
+      }
+    }
+  },
+  "comparison_summary": [
+    {
+      "task": "LoCoMo Retrieval (1536 q)",
+      "normal_label": "vector_only",
+      "normal_metric": "45.51% R@5 (MRR 0.3165)",
+      "ours_label": "hybrid_rrf",
+      "ours_metric": "56.45% R@5 (MRR 0.432)",
+      "token_delta": "Top-5 slice"
+    },
+    {
+      "task": "BFCL Global Tool Discovery (666 tools)",
+      "normal_label": "vector_only",
+      "normal_metric": "94.5% R@5 (MRR 0.8317)",
+      "ours_label": "hybrid_pruner",
+      "ours_metric": "94.5% R@5 (MRR 0.8656)",
+      "token_delta": "-99.2% catalog"
+    }
+  ]
+}

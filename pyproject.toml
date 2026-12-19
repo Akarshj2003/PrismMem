@@ -1,0 +1,30 @@
+[project]
+name = "edge-mcp-memory"
+version = "0.1.0"
+description = "PrismMem: Pruned Intent & Supersedes Memory — MCP-compliant hybrid local memory and classifier-guided tool router for Small Language Models"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0.0",
+    "flask>=3.1.0",
+    "psutil>=7.0.0",
+    "httpx>=0.28.0",
+    "numpy>=2.0.0",
+    "pypdf>=6.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

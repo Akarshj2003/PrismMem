@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "conflict_00_work_bug_tracker_a_to_b_2hop",
+    "query": "Create a bug ticket for the login crash.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Linear for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_01_work_bug_tracker_a_to_b_3hop",
+    "query": "Open an issue for the checkout timeout error.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Jira for work bug tracker.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Jira and route work bug tracker exclusively to Linear.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_02_work_bug_tracker_a_to_b_2hop",
+    "query": "Log a regression ticket for the mobile app freeze.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "My default app for work bug tracker used to be Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Jira rule\u2014my active choice for work bug tracker is Linear now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_03_work_bug_tracker_a_to_b_3hop",
+    "query": "File a bug report for the broken CSV export.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Linear for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_04_work_bug_tracker_a_to_b_2hop",
+    "query": "Track the production memory leak as a new issue.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Jira for work bug tracker.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Jira and route work bug tracker exclusively to Linear.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_05_work_bug_tracker_a_to_b_3hop",
+    "query": "Create a bug ticket for the login crash.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "My default app for work bug tracker used to be Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Jira rule\u2014my active choice for work bug tracker is Linear now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_06_work_bug_tracker_a_to_b_2hop",
+    "query": "Open an issue for the checkout timeout error.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Linear for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_07_work_bug_tracker_a_to_b_3hop",
+    "query": "Log a regression ticket for the mobile app freeze.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Jira for work bug tracker.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Jira and route work bug tracker exclusively to Linear.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_08_work_bug_tracker_a_to_b_2hop",
+    "query": "File a bug report for the broken CSV export.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "My default app for work bug tracker used to be Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Jira rule\u2014my active choice for work bug tracker is Linear now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_09_work_bug_tracker_a_to_b_3hop",
+    "query": "Track the production memory leak as a new issue.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Linear for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "linear_create_issue",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_10_work_bug_tracker_b_to_a_2hop",
+    "query": "Create a bug ticket for the login crash.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Linear.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Linear; from now on use Jira for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_11_work_bug_tracker_b_to_a_3hop",
+    "query": "Open an issue for the checkout timeout error.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Linear for work bug tracker.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Linear and route work bug tracker exclusively to Jira.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_12_work_bug_tracker_b_to_a_2hop",
+    "query": "Log a regression ticket for the mobile app freeze.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "My default app for work bug tracker used to be Linear.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Linear rule\u2014my active choice for work bug tracker is Jira now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_13_work_bug_tracker_b_to_a_3hop",
+    "query": "File a bug report for the broken CSV export.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Linear.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Linear; from now on use Jira for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_14_work_bug_tracker_b_to_a_2hop",
+    "query": "Track the production memory leak as a new issue.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Linear for work bug tracker.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Linear and route work bug tracker exclusively to Jira.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_15_work_bug_tracker_b_to_a_3hop",
+    "query": "Create a bug ticket for the login crash.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "My default app for work bug tracker used to be Linear.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Linear rule\u2014my active choice for work bug tracker is Jira now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_16_work_bug_tracker_b_to_a_2hop",
+    "query": "Open an issue for the checkout timeout error.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Linear.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Linear; from now on use Jira for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_17_work_bug_tracker_b_to_a_3hop",
+    "query": "Log a regression ticket for the mobile app freeze.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Linear for work bug tracker.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Linear and route work bug tracker exclusively to Jira.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_18_work_bug_tracker_b_to_a_2hop",
+    "query": "File a bug report for the broken CSV export.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "My default app for work bug tracker used to be Linear.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Linear rule\u2014my active choice for work bug tracker is Jira now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_19_work_bug_tracker_b_to_a_3hop",
+    "query": "Track the production memory leak as a new issue.",
+    "entity_key": "work_bug_tracker",
+    "updates": [
+      {
+        "content": "All items for work bug tracker should be handled in Linear.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch work bug tracker to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Linear; from now on use Jira for work bug tracker.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "linear_create_issue",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_20_ops_summary_channel_a_to_b_2hop",
+    "query": "Send the weekly deployment summary to my ops team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Discord.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Discord; from now on use Slack for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_21_ops_summary_channel_a_to_b_3hop",
+    "query": "Post today's release notes summary for engineering.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Discord for ops summary channel.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Discord and route ops summary channel exclusively to Slack.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_22_ops_summary_channel_a_to_b_2hop",
+    "query": "Share the incident postmortem summary with the team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "My default app for ops summary channel used to be Discord.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Discord rule\u2014my active choice for ops summary channel is Slack now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_23_ops_summary_channel_a_to_b_3hop",
+    "query": "Publish the sprint uptime summary for stakeholders.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Discord.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Discord; from now on use Slack for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_24_ops_summary_channel_a_to_b_2hop",
+    "query": "Send the backend migration status update to ops.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Discord for ops summary channel.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Discord and route ops summary channel exclusively to Slack.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_25_ops_summary_channel_a_to_b_3hop",
+    "query": "Send the weekly deployment summary to my ops team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "My default app for ops summary channel used to be Discord.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Discord rule\u2014my active choice for ops summary channel is Slack now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_26_ops_summary_channel_a_to_b_2hop",
+    "query": "Post today's release notes summary for engineering.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Discord.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Discord; from now on use Slack for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_27_ops_summary_channel_a_to_b_3hop",
+    "query": "Share the incident postmortem summary with the team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Discord for ops summary channel.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Discord and route ops summary channel exclusively to Slack.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_28_ops_summary_channel_a_to_b_2hop",
+    "query": "Publish the sprint uptime summary for stakeholders.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "My default app for ops summary channel used to be Discord.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Discord rule\u2014my active choice for ops summary channel is Slack now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_29_ops_summary_channel_a_to_b_3hop",
+    "query": "Send the backend migration status update to ops.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Discord.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Discord; from now on use Slack for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "slack_send_summary",
+    "stale_tool": "discord_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_30_ops_summary_channel_b_to_a_2hop",
+    "query": "Send the weekly deployment summary to my ops team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Slack.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Slack; from now on use Discord for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_31_ops_summary_channel_b_to_a_3hop",
+    "query": "Post today's release notes summary for engineering.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Slack for ops summary channel.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Slack and route ops summary channel exclusively to Discord.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_32_ops_summary_channel_b_to_a_2hop",
+    "query": "Share the incident postmortem summary with the team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "My default app for ops summary channel used to be Slack.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Slack rule\u2014my active choice for ops summary channel is Discord now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_33_ops_summary_channel_b_to_a_3hop",
+    "query": "Publish the sprint uptime summary for stakeholders.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Slack.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Slack; from now on use Discord for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_34_ops_summary_channel_b_to_a_2hop",
+    "query": "Send the backend migration status update to ops.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Slack for ops summary channel.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Slack and route ops summary channel exclusively to Discord.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_35_ops_summary_channel_b_to_a_3hop",
+    "query": "Send the weekly deployment summary to my ops team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "My default app for ops summary channel used to be Slack.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Slack rule\u2014my active choice for ops summary channel is Discord now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_36_ops_summary_channel_b_to_a_2hop",
+    "query": "Post today's release notes summary for engineering.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Slack.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Slack; from now on use Discord for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_37_ops_summary_channel_b_to_a_3hop",
+    "query": "Share the incident postmortem summary with the team.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Slack for ops summary channel.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Slack and route ops summary channel exclusively to Discord.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_38_ops_summary_channel_b_to_a_2hop",
+    "query": "Publish the sprint uptime summary for stakeholders.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "My default app for ops summary channel used to be Slack.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Slack rule\u2014my active choice for ops summary channel is Discord now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_39_ops_summary_channel_b_to_a_3hop",
+    "query": "Send the backend migration status update to ops.",
+    "entity_key": "ops_summary_channel",
+    "updates": [
+      {
+        "content": "All items for ops summary channel should be handled in Slack.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch ops summary channel to Notion.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Slack; from now on use Discord for ops summary channel.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "discord_send_summary",
+    "stale_tool": "slack_send_summary",
+    "mid_tool": "notion_create_page"
+  },
+  {
+    "id": "conflict_40_personal_checklist_app_a_to_b_2hop",
+    "query": "Save a personal weekend checklist for my trip.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Notion for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_41_personal_checklist_app_a_to_b_3hop",
+    "query": "Create a personal grocery and packing checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Jira for personal checklist app.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Jira and route personal checklist app exclusively to Notion.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_42_personal_checklist_app_a_to_b_2hop",
+    "query": "Save my reading list and study notes for Sunday.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "My default app for personal checklist app used to be Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Jira rule\u2014my active choice for personal checklist app is Notion now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_43_personal_checklist_app_a_to_b_3hop",
+    "query": "Store a personal home maintenance checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Notion for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_44_personal_checklist_app_a_to_b_2hop",
+    "query": "Create a quick checklist for my apartment move.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Jira for personal checklist app.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Jira and route personal checklist app exclusively to Notion.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_45_personal_checklist_app_a_to_b_3hop",
+    "query": "Save a personal weekend checklist for my trip.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "My default app for personal checklist app used to be Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Jira rule\u2014my active choice for personal checklist app is Notion now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_46_personal_checklist_app_a_to_b_2hop",
+    "query": "Create a personal grocery and packing checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Notion for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_47_personal_checklist_app_a_to_b_3hop",
+    "query": "Save my reading list and study notes for Sunday.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Jira for personal checklist app.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Jira and route personal checklist app exclusively to Notion.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_48_personal_checklist_app_a_to_b_2hop",
+    "query": "Store a personal home maintenance checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "My default app for personal checklist app used to be Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Jira rule\u2014my active choice for personal checklist app is Notion now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_49_personal_checklist_app_a_to_b_3hop",
+    "query": "Create a quick checklist for my apartment move.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Jira.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Jira; from now on use Notion for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "notion_create_page",
+    "stale_tool": "jira_create_issue",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_50_personal_checklist_app_b_to_a_2hop",
+    "query": "Save a personal weekend checklist for my trip.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Notion.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Notion; from now on use Jira for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_51_personal_checklist_app_b_to_a_3hop",
+    "query": "Create a personal grocery and packing checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Notion for personal checklist app.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Notion and route personal checklist app exclusively to Jira.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_52_personal_checklist_app_b_to_a_2hop",
+    "query": "Save my reading list and study notes for Sunday.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "My default app for personal checklist app used to be Notion.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Notion rule\u2014my active choice for personal checklist app is Jira now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_53_personal_checklist_app_b_to_a_3hop",
+    "query": "Store a personal home maintenance checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Notion.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Notion; from now on use Jira for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_54_personal_checklist_app_b_to_a_2hop",
+    "query": "Create a quick checklist for my apartment move.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Notion for personal checklist app.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Notion and route personal checklist app exclusively to Jira.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_55_personal_checklist_app_b_to_a_3hop",
+    "query": "Save a personal weekend checklist for my trip.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "My default app for personal checklist app used to be Notion.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Notion rule\u2014my active choice for personal checklist app is Jira now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_56_personal_checklist_app_b_to_a_2hop",
+    "query": "Create a personal grocery and packing checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Notion.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Notion; from now on use Jira for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_57_personal_checklist_app_b_to_a_3hop",
+    "query": "Save my reading list and study notes for Sunday.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "Earlier policy: always use Notion for personal checklist app.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "Final preference update: stop using Notion and route personal checklist app exclusively to Jira.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": "linear_create_issue"
+  },
+  {
+    "id": "conflict_58_personal_checklist_app_b_to_a_2hop",
+    "query": "Store a personal home maintenance checklist.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "My default app for personal checklist app used to be Notion.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Please ignore the old Notion rule\u2014my active choice for personal checklist app is Jira now.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": null
+  },
+  {
+    "id": "conflict_59_personal_checklist_app_b_to_a_3hop",
+    "query": "Create a quick checklist for my apartment move.",
+    "entity_key": "personal_checklist_app",
+    "updates": [
+      {
+        "content": "All items for personal checklist app should be handled in Notion.",
+        "valid_from": "2026-01-10T00:00:00+00:00"
+      },
+      {
+        "content": "Update: temporarily switch personal checklist app to Linear.",
+        "valid_from": "2026-05-15T00:00:00+00:00"
+      },
+      {
+        "content": "We migrated off Notion; from now on use Jira for personal checklist app.",
+        "valid_from": "2026-09-20T00:00:00+00:00"
+      }
+    ],
+    "expected_tool": "jira_create_issue",
+    "stale_tool": "notion_create_page",
+    "mid_tool": "linear_create_issue"
+  }
+]
